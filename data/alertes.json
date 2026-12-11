@@ -1,12 +1,96 @@
 {
- "genere_le": "2026-12-12T00:01:33+01:00",
- "demo": false,
+ "genere_le": "2026-12-12T00:02:52+01:00",
+ "demo": true,
  "metier": "BTP",
  "ville": "Meknès",
- "consultations_lues": 0,
+ "consultations_lues": 7,
  "pages_lues": 0,
- "nouvelles": [],
- "erreur": "HTTPError: 433 Client Error: Unknown Code for url: https://www.marchespublics.gov.ma/index.php?page=entreprise.EntrepriseAdvancedSearch&AllCons",
- "message": "Salam 👋\nMa kayn ta chi marché jdid dyal BTP f Meknès lyoum.\nGhda n3awdo nchoufou.",
- "alertes": []
+ "nouvelles": [
+  "demo:0",
+  "demo:1",
+  "demo:3",
+  "demo:4"
+ ],
+ "erreur": null,
+ "message": "Salam 👋 4 marchés jdida dyal BTP f Meknès lyoum (12/12) :\n\n1) Travaux de réhabilitation de l'école primaire Al Massira\n   🏛 Direction provinciale de l'Éducation nationale de Meknès · 📍 Meknès\n   ⏰ Date limite : 02/01/2027 10:00 (b9at 21 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\n2) Travaux d'aménagement de la voirie du quartier Marjane\n   🏛 Commune de Meknès · 📍 Meknès\n   ⏰ Date limite : 27/12/2026 10:00 (b9at 15 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\n3) Travaux d'étanchéité et de peinture du centre de santé\n   🏛 Délégation de la Santé d'El Hajeb · 📍 El Hajeb\n   ⏰ Date limite : 24/12/2026 10:00 (b9at 12 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\n4) Travaux de construction d'un foyer féminin\n   🏛 Province d'Ifrane · 📍 Ifrane\n   ⏰ Date limite : 06/01/2027 10:00 (b9at 25 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\nBghiti chi wa7ed fihom ? Jawbni hna.",
+ "alertes": [
+  {
+   "id": "demo:0",
+   "ref_id": "0",
+   "org": "demo",
+   "reference": "01/2026/DEMO",
+   "objet": "Travaux de réhabilitation de l'école primaire Al Massira",
+   "acheteur": "Direction provinciale de l'Éducation nationale de Meknès",
+   "lieu": "Meknès",
+   "categorie": "Travaux",
+   "procedure": "Appel d'offres ouvert",
+   "date_limite": "02/01/2027 10:00",
+   "url": "https://www.marchespublics.gov.ma/",
+   "texte": "01/2026/DEMO Travaux de réhabilitation de l'école primaire Al Massira Direction provinciale de l'Éducation nationale de Meknès Meknès",
+   "mots": [
+    "rehabilitation",
+    "travaux"
+   ],
+   "vu_le": "2026-12-12T00:02:52+01:00"
+  },
+  {
+   "id": "demo:1",
+   "ref_id": "1",
+   "org": "demo",
+   "reference": "02/2026/DEMO",
+   "objet": "Travaux d'aménagement de la voirie du quartier Marjane",
+   "acheteur": "Commune de Meknès",
+   "lieu": "Meknès",
+   "categorie": "Travaux",
+   "procedure": "Appel d'offres ouvert",
+   "date_limite": "27/12/2026 10:00",
+   "url": "https://www.marchespublics.gov.ma/",
+   "texte": "02/2026/DEMO Travaux d'aménagement de la voirie du quartier Marjane Commune de Meknès Meknès",
+   "mots": [
+    "amenagement",
+    "travaux",
+    "voirie"
+   ],
+   "vu_le": "2026-12-12T00:02:52+01:00"
+  },
+  {
+   "id": "demo:3",
+   "ref_id": "3",
+   "org": "demo",
+   "reference": "04/2026/DEMO",
+   "objet": "Travaux d'étanchéité et de peinture du centre de santé",
+   "acheteur": "Délégation de la Santé d'El Hajeb",
+   "lieu": "El Hajeb",
+   "categorie": "Travaux",
+   "procedure": "Appel d'offres ouvert",
+   "date_limite": "24/12/2026 10:00",
+   "url": "https://www.marchespublics.gov.ma/",
+   "texte": "04/2026/DEMO Travaux d'étanchéité et de peinture du centre de santé Délégation de la Santé d'El Hajeb El Hajeb",
+   "mots": [
+    "etancheite",
+    "peinture",
+    "travaux"
+   ],
+   "vu_le": "2026-12-12T00:02:52+01:00"
+  },
+  {
+   "id": "demo:4",
+   "ref_id": "4",
+   "org": "demo",
+   "reference": "05/2026/DEMO",
+   "objet": "Travaux de construction d'un foyer féminin",
+   "acheteur": "Province d'Ifrane",
+   "lieu": "Ifrane",
+   "categorie": "Travaux",
+   "procedure": "Appel d'offres ouvert",
+   "date_limite": "06/01/2027 10:00",
+   "url": "https://www.marchespublics.gov.ma/",
+   "texte": "05/2026/DEMO Travaux de construction d'un foyer féminin Province d'Ifrane Ifrane",
+   "mots": [
+    "construction",
+    "travaux"
+   ],
+   "vu_le": "2026-12-12T00:02:52+01:00"
+  }
+ ]
 }

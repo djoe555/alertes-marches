@@ -1,8 +1,9 @@
 name: Alertes du matin
 
 on:
-  schedule:
-    - cron: "17 6 * * *"   # 7 h 17, heure du Maroc
+  # Collecte quotidienne en pause : le portail bloque les serveurs (HTTP 433).
+  # schedule:
+  #   - cron: "17 6 * * *"   # 7 h 17, heure du Maroc
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,7 +31,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Collecte et tri
-        run: python alertes.py
+        run: python alertes.py --demo   # exemples tant que l'accès au portail n'est pas autorisé
       - name: Enregistrer les données
         run: |
           git config user.name "alertes-bot"
