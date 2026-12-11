@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alertes marchés publics</title>
+<meta name="description" content="Les nouveaux appels d'offres publics d'un métier et d'une ville, chaque matin, prêts à envoyer sur WhatsApp.">
+<meta name="theme-color" content="#0b5d36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un bulletin de veille sobre, utile au chef d'entreprise pressé
+   IDEA: le registre officiel des avis, relu chaque matin pour toi
+   PICTURE: le message WhatsApp du jour, prêt à partir, puis la liste des marchés
+   COLOUR/TYPE: papier blanc, vert administratif, rouge pour l'urgence ; IBM Plex
+   LAYOUT: une colonne au téléphone ; message en tête, marchés dessous */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1210);--card:light-dark(#ffffff,#171b18);--ink:light-dark(#121512,#eef1ec);--muted:light-dark(#5b625c,#9ea79f);--line:light-dark(#e2e4de,#262c27);--green:light-dark(#0b5d36,#4fcf8a);--red:light-dark(#c3261c,#ff6b5e);--wa:#1fa855}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(5vw,16px)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--green)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.top{background:var(--green);color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 18px}
+.top small{font-size:13px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top h1{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:clamp(30px,8vw,44px);margin-top:4px}
+.top p{margin:6px 0 0;font-size:14px;opacity:.9}
+.banner{padding:10px 0;font-size:14px}.banner.demo{background:#fff1b8;color:#3d3200}.banner.err{background:light-dark(#fde8e6,#3a1714);color:var(--red)}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.stats div{padding:14px 10px;border-inline-end:1px solid var(--line)}.stats div:last-child{border:0}
+.stats b{display:block;font-family:"IBM Plex Sans Condensed",sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.05}
+.stats span{font-size:12.5px;color:var(--muted)}
+
+.msg{margin:22px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--wa)}
+.msg h2{font-size:19px;padding:16px 16px 0}
+.msg pre{margin:10px 16px 0;white-space:pre-wrap;word-break:break-word;font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;max-height:260px;overflow:auto;background:light-dark(#f3f6f1,#111512);padding:12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px 16px}
+.btn{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 15px "IBM Plex Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff;flex:1;justify-content:center}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.bar h2{font-size:22px}
+.tg{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.it{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:10px}
+.it h3{font-size:16.5px;font-weight:700;line-height:1.35}
+.meta{font-size:14px;color:var(--muted);margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.dl{font-size:14px}.dl b{font-weight:700}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border:1px solid currentColor;margin-right:6px;vertical-align:2px}
+.badge.new{color:var(--green)}.urgent{color:var(--red)}
+.it a.go{font-weight:700;font-size:14.5px;min-height:44px;display:inline-flex;align-items:center}
+.tags{font-size:12.5px;color:var(--muted);margin-top:6px}
+.empty{padding:30px 0;color:var(--muted);text-align:center}
+footer{margin:30px 0 calc(30px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><small>Alertes marchés publics</small><h1 id="ttl">Chargement…</h1><p id="upd"></p></div></header>
+<div class="banner demo" id="demo" hidden><div class="wrap">Exemples fictifs : les vrais marchés apparaîtront après la première collecte.</div></div>
+<div class="banner err" id="err" hidden><div class="wrap" id="errt"></div></div>
+<div class="wrap"><div class="stats" id="stats"></div>
+
+<section class="msg" aria-labelledby="mh"><h2 id="mh">Message du jour</h2><pre id="msg"></pre>
+<div class="btns"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button class="btn" id="cp">Copier</button></div></section>
+
+<div class="bar"><h2>Marchés trouvés</h2><button class="tg" id="open" aria-pressed="true">Encore ouverts</button></div>
+<ol class="list" id="list"></ol>
+<footer>Source : avis publiés sur le portail marocain des marchés publics (marchespublics.gov.ma), relus chaque matin. Vérifie toujours le dossier officiel avant de répondre.</footer>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D=null,onlyOpen=true;
+const left=dl=>{const m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(dl||"");if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1]);const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
+function render(){
+ const news=new Set(D.nouvelles);
+ const rows=D.alertes.filter(a=>{const l=left(a.date_limite);return !onlyOpen||l==null||l>=0});
+ $("list").innerHTML=rows.length?rows.map(a=>{const l=left(a.date_limite);return `<li class="it">
+  <h3>${news.has(a.id)?'<span class="badge new">NOUVEAU</span>':""}${esc(a.objet)}</h3>
+  <div class="meta">${esc(a.acheteur||"Acheteur non indiqué")}${a.lieu?" · "+esc(a.lieu):""}${a.reference?" · réf. "+esc(a.reference):""}</div>
+  ${a.mots&&a.mots.length?`<div class="tags">Mots trouvés : ${a.mots.map(esc).join(", ")}</div>`:""}
+  <div class="row"><span class="dl">Date limite <b class="num">${esc(a.date_limite||"—")}</b>${l!=null?` <span class="${l<7?"urgent":""}">(${l<0?"terminé":l===0?"aujourd'hui":l+" j"})</span>`:""}</span>
+  <a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Voir le dossier →</a></div></li>`}).join(""):`<li class="empty">Aucun marché ${onlyOpen?"encore ouvert ":""}pour l'instant.</li>`}
+fetch("data/alertes.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ D=d;$("ttl").textContent=`${d.metier} · ${d.ville}`;
+ $("upd").textContent="Mis à jour le "+new Date(d.genere_le).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"});
+ $("demo").hidden=!d.demo;
+ if(d.erreur){$("err").hidden=false;$("errt").textContent="La collecte de ce matin a échoué ("+d.erreur+"). Les marchés déjà trouvés restent affichés."}
+ const open=d.alertes.filter(a=>{const l=left(a.date_limite);return l==null||l>=0}).length;
+ $("stats").innerHTML=[[d.nouvelles.length,"nouveaux aujourd'hui"],[open,"encore ouverts"],[d.consultations_lues,"avis lus ce matin"]].map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join("");
+ $("msg").textContent=d.message;$("wa").href="https://wa.me/?text="+encodeURIComponent(d.message);
+ render()}).catch(()=>{$("ttl").textContent="Pas encore de données";$("list").innerHTML='<li class="empty">La première collecte arrive demain matin.</li>'});
+$("cp").onclick=()=>{const b=$("cp");(navigator.clipboard?navigator.clipboard.writeText(D?D.message:""):Promise.reject()).then(()=>b.textContent="Copié ✓",()=>b.textContent="Copie impossible")};
+$("open").onclick=()=>{onlyOpen=!onlyOpen;$("open").setAttribute("aria-pressed",String(onlyOpen));if(D)render()};
+}
+</script>
+</body>
+</html>

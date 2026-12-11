@@ -1,0 +1,8 @@
+{
+  "metier": "BTP",
+  "ville": "Meknès",
+  "mots_metier": ["travaux", "construction", "aménagement", "amenagement", "réhabilitation", "rehabilitation", "réfection", "refection", "voirie", "assainissement", "bâtiment", "batiment", "maçonnerie", "maconnerie", "peinture", "étanchéité", "etancheite", "gros oeuvre", "gros œuvre", "menuiserie", "plomberie", "électricité", "electricite", "génie civil", "genie civil", "mise à niveau", "entretien des bâtiments"],
+  "mots_ville": ["meknès", "meknes", "مكناس", "el hajeb", "elhajeb", "الحاجب", "ifrane", "إفران", "boufakrane", "toulal", "ouislane", "zerhoun"],
+  "pages_max": 10,
+  "pause_secondes": 4
+}
