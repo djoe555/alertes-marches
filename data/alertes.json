@@ -1,18 +1,13 @@
 {
- "genere_le": "2026-12-12T00:02:52+01:00",
+ "genere_le": "2026-12-12T00:03:05+01:00",
  "demo": true,
  "metier": "BTP",
  "ville": "Meknès",
  "consultations_lues": 7,
  "pages_lues": 0,
- "nouvelles": [
-  "demo:0",
-  "demo:1",
-  "demo:3",
-  "demo:4"
- ],
+ "nouvelles": [],
  "erreur": null,
- "message": "Salam 👋 4 marchés jdida dyal BTP f Meknès lyoum (12/12) :\n\n1) Travaux de réhabilitation de l'école primaire Al Massira\n   🏛 Direction provinciale de l'Éducation nationale de Meknès · 📍 Meknès\n   ⏰ Date limite : 02/01/2027 10:00 (b9at 21 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\n2) Travaux d'aménagement de la voirie du quartier Marjane\n   🏛 Commune de Meknès · 📍 Meknès\n   ⏰ Date limite : 27/12/2026 10:00 (b9at 15 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\n3) Travaux d'étanchéité et de peinture du centre de santé\n   🏛 Délégation de la Santé d'El Hajeb · 📍 El Hajeb\n   ⏰ Date limite : 24/12/2026 10:00 (b9at 12 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\n4) Travaux de construction d'un foyer féminin\n   🏛 Province d'Ifrane · 📍 Ifrane\n   ⏰ Date limite : 06/01/2027 10:00 (b9at 25 jours)\n   🔗 https://www.marchespublics.gov.ma/\n\nBghiti chi wa7ed fihom ? Jawbni hna.",
+ "message": "Salam 👋\nMa kayn ta chi marché jdid dyal BTP f Meknès lyoum.\nGhda n3awdo nchoufou.",
  "alertes": [
   {
    "id": "demo:0",
