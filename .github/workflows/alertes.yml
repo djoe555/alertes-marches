@@ -38,6 +38,17 @@ jobs:
       - name: Collecte, tri et recherche IA
         env:
           FASTEMBED_CACHE_PATH: .cache/fastembed
+          # Pack Premium (secrets privés, jamais dans le dépôt)
+          ABONNES: ${{ secrets.ABONNES }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
+          WHATSAPP_TEMPLATE: ${{ secrets.WHATSAPP_TEMPLATE }}
+          WHATSAPP_LANG: ${{ secrets.WHATSAPP_LANG }}
         run: python alertes.py
       - name: Enregistrer les données
         run: |
@@ -49,7 +60,7 @@ jobs:
       - name: Préparer le site
         run: |
           mkdir -p _site/data
-          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
+          cp index.html admin.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
           cp data/offres.json data/messages.json data/semantique.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:

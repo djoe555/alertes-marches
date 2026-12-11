@@ -417,6 +417,8 @@ def main() -> None:
         o = enrich(it, now)
         if o["id"] in known:
             o["vu_le"] = known[o["id"]]["vu_le"]
+            if demo and datetime.fromisoformat(o["vu_le"]).date() == now.date():
+                new_ids.add(o["id"])
         else:
             o["vu_le"] = it.get("_vu") or now.isoformat(timespec="seconds")
             if not demo or datetime.fromisoformat(o["vu_le"]).date() == now.date():
@@ -434,7 +436,7 @@ def main() -> None:
     try:
         import semantique
         lexique = json.loads((ROOT / "lexique.json").read_text(encoding="utf-8"))
-        sem_mode = semantique.build(offres, profils, lexique, DATA)["mode"]
+        sem_mode = semantique.build(offres, profils, lexique, DATA, CFG["villes"])["mode"]
     except Exception as e:
         log("Recherche IA indisponible :", repr(e))
     messages = []
@@ -444,11 +446,17 @@ def main() -> None:
 
     payload = {"genere_le": now.isoformat(timespec="seconds"), "demo": demo, "erreur": erreur,
                "source_note": None if CFG["source"].get("actif") else CFG["source"].get("pourquoi_inactif"),
-               "lues": len(raw), "nouvelles": sorted(new_ids), "recherche": sem_mode, "offres": offres}
+               "lues": len(raw), "nouvelles": sorted(new_ids), "recherche": sem_mode,
+               "premium": CFG.get("premium", {}), "offres": offres}
     store_p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     profils_pub = [{k: v for k, v in p.items() if not k.startswith("_")} for p in profils]
     (DATA / "messages.json").write_text(json.dumps({"genere_le": payload["genere_le"], "profils": profils_pub, "messages": messages},
                                                    ensure_ascii=False, indent=1), encoding="utf-8")
+    try:  # pack Premium : envoi automatique par e-mail / WhatsApp aux abonnés activés
+        import envoi
+        envoi.run(payload)
+    except Exception as e:
+        log("Envoi Premium impossible :", repr(e))
     for old_f in ("alertes.json", "message.txt"):
         (DATA / old_f).unlink(missing_ok=True)
     log(f"{len(raw)} lues · {len(offres)} offres publiées · {len(new_ids)} nouvelles · "

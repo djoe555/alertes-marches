@@ -28,15 +28,28 @@ CACHE = os.environ.get("FASTEMBED_CACHE_PATH", str(ROOT / ".cache" / "fastembed"
 
 STOP = set("""a au aux avec ce ces dans de des du en et la le les leur l d un une par pour sur pas plus ou où
 qui que se son sa ses au aux est sont été être lot lots objet marche marches relatif relative relatifs concernant
-cadre profit compte part ainsi dont tout tous toute toutes the and of for in""".split())
+cadre profit compte part ainsi dont tout tous toute toutes the and of for in mise niveau etc divers diverses
+province provinciale commune region regionale direction delegation quartier douar centre""".split())
 
 _model = None
 mode = "?"
+_E = None          # vecteurs des offres du jour (pour les alertes Premium)
+_ids: list[str] = []
 
 
 def fold(s: str) -> str:
     s = (s or "").lower().replace("œ", "oe").replace("’", "'")
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+
+def surface(s: str) -> dict[str, str]:
+    """mot replié → forme d'origine (avec accents), mieux comprise par le modèle."""
+    out = {}
+    for w in re.findall(r"[^\W\d_]+", (s or "").lower()):
+        f = fold(w)
+        if len(f) >= 3 and f not in STOP:
+            out.setdefault(f, w)
+    return out
 
 
 def tokens(s: str) -> list[str]:
@@ -74,12 +87,14 @@ def embed(texts: list[str]) -> np.ndarray:
     return _hash_embed(texts)
 
 
-def build(offres: list[dict], profils: list[dict], lexique: list[str], data_dir: Path) -> dict:
+def build(offres: list[dict], profils: list[dict], lexique: list[str], data_dir: Path, villes: list[str] | None = None) -> dict:
     """Calcule voisins de mots, offres similaires et pertinence des profils. Modifie `offres` en place."""
     if not offres:
         return {"mode": mode, "mots": {}}
+    global _E, _ids
     textes = [f"{o['objet']}. {o['categorie']}. {o['acheteur']}" for o in offres]
     E = embed(textes)
+    _E, _ids = E, [o["id"] for o in offres]
 
     # 1) offres similaires (même sens, autre acheteur ou autre ville)
     S = E @ E.T
@@ -90,13 +105,18 @@ def build(offres: list[dict], profils: list[dict], lexique: list[str], data_dir:
 
     # 2) voisins de sens pour chaque mot du vocabulaire (offres + lexique métier)
     freq: dict[str, int] = {}
+    forme: dict[str, str] = {}
     for o in offres:
-        for t in set(tokens(o["objet"] + " " + o["acheteur"])):
+        txt = o["objet"] + " " + o["acheteur"]
+        forme.update({k: v for k, v in surface(txt).items() if k not in forme})
+        for t in set(tokens(txt)):
             freq[t] = freq.get(t, 0) + 1
-    vocab = sorted(set(freq) | {fold(w) for w in lexique if len(fold(w)) >= 2})
-    vocab = vocab[:8000]
-    V = embed(vocab)
-    seuil = 0.62 if mode == "ia" else 0.55
+    for w in lexique:
+        forme.setdefault(fold(w), w)
+    lieux = {fold(v) for v in (villes or [])} | {p for v in (villes or []) for p in tokens(v)}
+    vocab = sorted((set(freq) | {fold(w) for w in lexique if len(fold(w)) >= 2}) - lieux)[:8000]
+    V = embed([forme.get(w, w) for w in vocab])
+    seuil = 0.68 if mode == "ia" else 0.55
     mots = {}
     for start in range(0, len(vocab), 512):
         block = V[start:start + 512] @ V.T
@@ -121,3 +141,15 @@ def build(offres: list[dict], profils: list[dict], lexique: list[str], data_dir:
     (data_dir / "semantique.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"[semantique] mode={mode} · {len(vocab)} mots · {len(mots)} avec voisins", file=sys.stderr)
     return payload
+
+
+def query_scores(q: str) -> dict[str, float]:
+    """Proximité de sens entre une recherche libre et chaque offre du jour (0 à 1)."""
+    if _E is None or not q.strip():
+        return {}
+    v = embed([q])[0]
+    return {i: float(x) for i, x in zip(_ids, _E @ v)}
+
+
+def seuil_requete() -> float:
+    return 0.42 if mode == "ia" else 0.35

@@ -119,6 +119,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .box h3{font-size:17px}.box p{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .box pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 "IBM Plex Sans",sans-serif;background:var(--soft);padding:12px;margin:10px 0 0;max-height:240px;overflow:auto}
 .box .acts2{margin-top:12px}
+.prem{border-color:#d9a400;background:light-dark(#fffaf0,#1d1a10)}.adv-list{margin:8px 0 0;padding-left:20px;font-size:14.5px}.adv-list li{margin:4px 0}
+.btn.star{border-color:#d9a400;color:light-dark(#7a5b00,#ffd36b)}
+.pform{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:10px}.seg{display:flex;gap:16px;font-size:15px}.seg label{display:flex;align-items:center;gap:6px;min-height:44px}.seg input{width:20px;height:20px;accent-color:var(--green)}.pc{min-height:46px;border:1px solid var(--line);background:var(--card);padding:0 12px;border-radius:0;color:var(--ink)}.pout{font-size:14px;margin:0}
 .lead{font-size:14.5px;color:var(--muted);margin:16px 0 0}
 </style>
 <section id="p-alertes" class="wrap" hidden></section>
@@ -245,8 +248,21 @@ function alertMsg(a){const r=D.offres.filter(o=>match(o,{...a.f,clos:false}));co
  if(rap.length){L.push("⏳ Rappel – date limite qriba :","");rap.forEach(o=>{const j=days(o);L.push(`• ${j===1?"Ghda":"Mn daba "+j+" jours"} : ${o.objet.slice(0,140)}`,`   ⏰ ${fdl(o)} · 🔗 ${o.url}`,"")})}
  L.push("Bghiti chi wa7ed ? Jawbni hna 👇");return{txt:L.join("\n"),nouv,rap,r}}
 function badge(){const n=ALERTS.reduce((s,a)=>s+alertMsg(a).nouv.length,0);$("nalert").hidden=!n;$("nalert").textContent=n}
+function premiumBox(){return `<div class="box prem"><h3>⭐ Pack Premium</h3><ul class="adv-list">
+ <li><b>Alertes automatiques chaque matin</b>, par e-mail ou par WhatsApp, sans ouvrir l'appli.</li>
+ <li><b>Tous les filtres</b> : recherche IA par le sens, ville, catégorie, procédure, acheteur, montant, délai.</li>
+ <li><b>Rappels de date limite</b> à J-7, J-3 et J-1 pour ne rater aucun dépôt.</li>
+ <li><b>Plusieurs alertes</b> : une par métier, par ville ou par client.</li>
+ <li>E-mail clair avec lien direct vers chaque dossier officiel.</li></ul>
+ <p>Crée ton alerte ci-dessous, puis touche « ⭐ Recevoir automatiquement » : la demande est envoyée et l'activation est faite pour ton e-mail ou ton numéro.</p></div>`}
+function demande(i,canal,contact){const a=ALERTS[i];const P=(D.premium||{});
+ const ligne=`${canal}:${contact} | ${a.nom.replace(/\|/g,"/")} | ${toHash(a.f)}`;
+ const txt=`Bonjour, je souhaite activer le Pack Premium pour cette alerte :\n\n${ligne}`;
+ if(P.admin_whatsapp)return {href:"https://wa.me/"+P.admin_whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(txt),ligne};
+ if(P.admin_email)return {href:"mailto:"+P.admin_email+"?subject="+encodeURIComponent("Activation Premium – "+a.nom)+"&body="+encodeURIComponent(txt),ligne};
+ return {href:null,ligne}}
 function alertes(){
- $("p-alertes").innerHTML=`<p class="lead">Une alerte garde tes filtres. Chaque jour, elle te montre les <b>nouvelles offres</b> et les <b>rappels de date limite</b> (J-7, J-3, J-1), prêts à envoyer sur WhatsApp à ton client.</p>`+
+ $("p-alertes").innerHTML=`<p class="lead">Une alerte garde tes filtres. Chaque jour, elle te montre les <b>nouvelles offres</b> et les <b>rappels de date limite</b> (J-7, J-3, J-1), prêts à envoyer sur WhatsApp à ton client.</p>`+premiumBox()+
  `<div class="box"><h3>➕ Nouvelle alerte</h3><div class="nf">
  <label>Nom (ton client, ton métier…)<input id="na_nom" placeholder="Ex. : Entreprise Benali – BTP"></label>
  <label>Décris ce que tu cherches (l'IA comprend le sens)<input id="na_q" placeholder="Ex. : rénovation d'écoles, peinture, étanchéité"></label>
@@ -255,7 +271,10 @@ function alertes(){
  <label>Montant minimum (DH)<input id="na_min" inputmode="numeric" placeholder="0"></label>
  <button class="btn p" id="na_ok">🔔 Créer l'alerte</button></div></div>`+
  (ALERTS.length?ALERTS.map((a,i)=>{const m=alertMsg(a);return `<div class="box"><h3>${esc(a.nom)}</h3><p>${m.r.length} offre${m.r.length>1?"s":""} ouverte${m.r.length>1?"s":""} · <b class="new">${m.nouv.length} nouvelle${m.nouv.length>1?"s":""}</b> · <b class="urg">${m.rap.length} rappel${m.rap.length>1?"s":""}</b></p>
- <pre>${esc(m.txt)}</pre><div class="acts2"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m.txt)}" target="_blank" rel="noopener" data-sent="${i}">Envoyer sur WhatsApp</a><button class="btn" data-open="${i}">Voir les offres</button><button class="btn ghost" data-lu="${i}">Marquer comme lu</button><button class="btn ghost" data-del="${i}">Supprimer</button></div></div>`}).join("")
+ <pre>${esc(m.txt)}</pre><div class="acts2"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m.txt)}" target="_blank" rel="noopener" data-sent="${i}">Envoyer sur WhatsApp</a><button class="btn" data-open="${i}">Voir les offres</button><button class="btn star" data-prem="${i}">⭐ Recevoir automatiquement</button><button class="btn ghost" data-lu="${i}">Marquer comme lu</button><button class="btn ghost" data-del="${i}">Supprimer</button></div><div class="pform" id="pf${i}" hidden>
+  <div class="seg" role="radiogroup"><label><input type="radio" name="c${i}" value="email" checked> ✉️ E-mail</label><label><input type="radio" name="c${i}" value="whatsapp"> 💬 WhatsApp</label></div>
+  <input class="pc" id="pc${i}" type="email" placeholder="ton.email@exemple.ma" autocomplete="email">
+  <button class="btn p" data-ask="${i}">Demander l'activation</button><p class="pout" id="po${i}"></p></div></div>`}).join("")
  :`<div class="box"><h3>Aucune alerte</h3><p>Va dans « Offres », choisis tes filtres (mots, ville, catégorie…), puis touche « 🔔 Créer une alerte ».</p></div>`);badge()}
 function newAlert(){const q=$("na_q").value.trim(),ville=$("na_ville").value,cat=$("na_cat").value,mmin=$("na_min").value.trim();
  const nom=$("na_nom").value.trim()||[q,cat,ville].filter(Boolean).join(" · ")||"Mon alerte";
@@ -287,7 +306,15 @@ $("scrim").onclick=close;document.addEventListener("keydown",e=>{if(e.key==="Esc
 $("share").onclick=()=>{readUI();const u=location.origin+location.pathname+"#"+toHash(F);const b=$("share");(navigator.share?navigator.share({title:"Appels d'offres",url:u}):navigator.clipboard?navigator.clipboard.writeText(u).then(()=>b.textContent="Lien copié ✓"):Promise.reject()).catch(()=>{})};
 $("save").onclick=()=>{readUI();const parts=[F.q,F.cat,F.ville].filter(Boolean);const nom=(prompt("Nom de l'alerte (ex. : client, métier, ville)",parts.join(" · ")||"Mon alerte")||"").trim();if(!nom)return;
  ALERTS.unshift({nom,f:{...F},vus:[],cree:new Date().toISOString()});saveA();tab("alertes")};
-$("p-alertes").onclick=e=>{if(e.target.id==="na_ok")return newAlert();const b=e.target.closest("[data-open],[data-del],[data-lu],[data-sent]");if(!b)return;
+$("p-alertes").onchange=e=>{const m=/^c(\d+)$/.exec(e.target.name||"");if(m){const i=m[1],wa=e.target.value==="whatsapp";const inp=$("pc"+i);inp.type=wa?"tel":"email";inp.placeholder=wa?"+212 6 12 34 56 78":"ton.email@exemple.ma";inp.autocomplete=wa?"tel":"email";inp.value=""}};
+$("p-alertes").onclick=e=>{if(e.target.id==="na_ok")return newAlert();
+ const pb=e.target.closest("[data-prem]");if(pb){const f=$("pf"+pb.dataset.prem);f.hidden=!f.hidden;if(!f.hidden)$("pc"+pb.dataset.prem).focus();return}
+ const ab=e.target.closest("[data-ask]");if(ab){const i=+ab.dataset.ask,canal=document.querySelector(`input[name=c${i}]:checked`).value,c=$("pc"+i).value.trim(),out=$("po"+i);
+  const ok=canal==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c):c.replace(/\D/g,"").length>=9;
+  if(!ok){out.textContent=canal==="email"?"Entre une adresse e-mail valide.":"Entre un numéro valide, avec l'indicatif (+212…).";return}
+  const r=demande(i,canal,c);if(r.href){window.open(r.href,"_blank","noopener");out.innerHTML="Demande prête ✓ Envoie le message qui s'ouvre : l'activation sera faite pour <b>"+esc(c)+"</b>."}
+  else{out.innerHTML=`Copie ce code et envoie-le pour activer : <code style="display:block;word-break:break-all;background:var(--soft);padding:8px;margin-top:6px">${esc(r.ligne)}</code>`;navigator.clipboard&&navigator.clipboard.writeText(r.ligne).catch(()=>{})}return}
+ const b=e.target.closest("[data-open],[data-del],[data-lu],[data-sent]");if(!b)return;
  if(b.dataset.open!=null){F={...DEF,...ALERTS[+b.dataset.open].f};writeUI();tab("offres");apply()}
  else if(b.dataset.del!=null){if(b.dataset.ok){ALERTS.splice(+b.dataset.del,1);saveA();alertes()}else{b.dataset.ok=1;b.textContent="Confirmer"}}
  else if(b.dataset.lu!=null)markRead(+b.dataset.lu);

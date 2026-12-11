@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin Premium – Alertes marchés</title>
+<meta name="theme-color" content="#121512">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1210);--card:light-dark(#fff,#171b18);--ink:light-dark(#121512,#eef1ec);--muted:light-dark(#5b625c,#9ea79f);--line:light-dark(#e2e4de,#262c27);--soft:light-dark(#f2f4ef,#131714);--green:light-dark(#0b5d36,#4fcf8a);--red:light-dark(#c3261c,#ff6b5e)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(4.5vw,16px) 40px}
+h1{font-size:28px;margin:0}h2{font-size:18px;margin:26px 0 8px}
+p{color:var(--muted);font-size:14.5px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-top:12px}
+input,select,textarea{font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:0;width:100%}
+textarea{min-height:90px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.ck input{width:22px;min-height:22px}
+.btn{min-height:48px;padding:0 18px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;margin-top:14px;display:inline-flex;align-items:center;text-decoration:none}
+.btn.p{background:var(--ink);color:var(--bg)}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--soft);border:1px solid var(--line);padding:12px;font-size:14px;margin:10px 0 0}
+.err{color:var(--red);font-size:14px}
+ol{padding-left:20px;font-size:14.5px}li{margin:6px 0}
+code{background:var(--soft);padding:1px 5px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>⭐ Activer un abonné Premium</h1>
+<p>Cette page ne stocke rien en ligne. Elle prépare la ligne à ajouter dans le secret GitHub <code>ABONNES</code>, qui reste privé.</p>
+
+<h2>1. Coller la demande du client (facultatif)</h2>
+<label>Message reçu par WhatsApp ou e-mail<textarea id="paste" placeholder="email:client@exemple.ma | Benali BTP | q=…&ville=Meknès"></textarea></label>
+<button class="btn" id="parse">Remplir à partir de la demande</button><p class="err" id="perr"></p>
+
+<h2>2. Vérifier l'abonnement</h2>
+<div class="row"><label>Canal<select id="canal"><option value="email">✉️ E-mail</option><option value="whatsapp">💬 WhatsApp</option></select></label>
+<label>Contact<input id="contact" placeholder="client@exemple.ma ou +2126…"></label></div>
+<label>Nom de l'alerte<input id="nom" placeholder="Benali BTP – Meknès"></label>
+<label>Filtres (lien « Partager la recherche » de l'appli, ou code)<input id="filtres" placeholder="https://djoe555.github.io/alertes-marches/#q=…"></label>
+<div class="row"><label>Fin de l'abonnement<input id="fin" type="date"></label>
+<label>Rappels (jours avant la date limite)<input id="rappels" value="7,3,1" inputmode="numeric"></label></div>
+<label class="ck"><input type="checkbox" id="test"> Test (reçoit aussi les offres d'exemple)</label>
+<button class="btn p" id="gen">Préparer la ligne</button> <a class="btn" id="voir" target="_blank" rel="noopener" hidden>Voir ses offres dans l'appli</a>
+<p class="err" id="gerr"></p>
+<pre id="out" hidden></pre><button class="btn" id="copy" hidden>Copier la ligne</button>
+
+<h2>3. L'ajouter dans GitHub</h2>
+<ol>
+<li>Ouvre <a href="https://github.com/djoe555/alertes-marches/settings/secrets/actions" target="_blank" rel="noopener">Settings › Secrets and variables › Actions</a>.</li>
+<li>La première fois : <b>New repository secret</b>, nom <code>ABONNES</code>. Ensuite : le crayon ✏️ à côté de <code>ABONNES</code>.</li>
+<li>Colle <b>toute la liste</b> (une ligne par abonné) et enregistre. GitHub ne te remontrera pas le contenu : garde ta liste complète dans tes notes.</li>
+<li>Le client reçoit son premier envoi le lendemain matin à 7 h 17. Pour désactiver : supprime sa ligne, ou mets une date de fin.</li>
+</ol>
+
+<h2>Ma liste (sur ce téléphone uniquement)</h2>
+<pre id="liste">—</pre><button class="btn" id="copyall">Copier toute la liste</button> <button class="btn" id="clear">Vider</button>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const APP="https://djoe555.github.io/alertes-marches/";
+let L=[];try{L=JSON.parse(localStorage.getItem("am-admin")||"[]")}catch(e){}
+const saveL=()=>{try{localStorage.setItem("am-admin",JSON.stringify(L))}catch(e){};$("liste").textContent=L.length?L.join("\n"):"—"};
+const code=v=>{v=(v||"").trim();if(v.includes("#"))v=v.split("#")[1];return v.replace(/^[?#]/,"")};
+function phone(v){let p=v.replace(/[^\d+]/g,"");if(p.startsWith("00"))p="+"+p.slice(2);if(/^0\d{9}$/.test(p))p="+212"+p.slice(1);return p}
+$("parse").onclick=()=>{$("perr").textContent="";const line=$("paste").value.split("\n").map(s=>s.trim()).find(s=>/^(email|whatsapp)\s*:/i.test(s));
+ if(!line){$("perr").textContent="Aucune ligne « email:… | … | … » trouvée dans le message.";return}
+ const [cc,nom,filt]=line.split("|").map(s=>s.trim());const [canal,...rest]=cc.split(":");
+ $("canal").value=canal.toLowerCase();$("contact").value=rest.join(":");$("nom").value=nom||"";$("filtres").value=filt||""};
+$("gen").onclick=()=>{$("gerr").textContent="";const canal=$("canal").value;let c=$("contact").value.trim();
+ if(canal==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c))return $("gerr").textContent="Adresse e-mail invalide.";
+ if(canal==="whatsapp"){c=phone(c);if(c.replace(/\D/g,"").length<11)return $("gerr").textContent="Numéro invalide : mets l'indicatif, ex. +212612345678."}
+ const f=code($("filtres").value);if(!f)return $("gerr").textContent="Ajoute les filtres (lien de recherche de l'appli).";
+ const opts=[$("fin").value?"fin="+$("fin").value:"",$("rappels").value.trim()&&$("rappels").value.trim()!=="7,3,1"?"rappels="+$("rappels").value.replace(/\s/g,""):"",$("test").checked?"test":""].filter(Boolean).join(" ");
+ const nom=($("nom").value.trim()||"Mon alerte").replace(/\|/g,"/");
+ const ligne=`${canal}:${c} | ${nom} | ${f}${opts?" | "+opts:""}`;
+ $("out").textContent=ligne;$("out").hidden=$("copy").hidden=false;$("voir").href=APP+"#"+f;$("voir").hidden=false;
+ L=L.filter(x=>!x.startsWith(`${canal}:${c} | ${nom} |`));L.push(ligne);saveL()};
+$("copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("out").textContent).then(()=>$("copy").textContent="Copié ✓");
+$("copyall").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(L.join("\n")).then(()=>$("copyall").textContent="Copié ✓");
+$("clear").onclick=e=>{if(e.target.dataset.ok){L=[];saveL();e.target.textContent="Vider";delete e.target.dataset.ok}else{e.target.dataset.ok=1;e.target.textContent="Confirmer"}};
+const d=new Date();d.setMonth(d.getMonth()+1);$("fin").value=d.toISOString().slice(0,10);saveL();
+}
+</script>
+</body>
+</html>
