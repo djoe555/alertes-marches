@@ -1,0 +1,16 @@
+[
+  {
+    "nom": "BTP Meknès",
+    "mots": ["travaux", "construction", "aménagement", "réhabilitation", "réfection", "voirie", "assainissement", "bâtiment", "maçonnerie", "peinture", "étanchéité", "gros œuvre", "génie civil", "mise à niveau"],
+    "villes": ["Meknès", "El Hajeb", "Ifrane"],
+    "categories": ["Travaux"],
+    "rappels_jours": [7, 3, 1]
+  },
+  {
+    "nom": "Informatique Casablanca-Rabat",
+    "mots": ["informatique", "ordinateur", "logiciel", "réseau", "serveur", "imprimante", "matériel informatique"],
+    "villes": ["Casablanca", "Rabat", "Salé", "Témara", "Mohammédia"],
+    "categories": [],
+    "rappels_jours": [3, 1]
+  }
+]

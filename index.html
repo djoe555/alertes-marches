@@ -4,101 +4,282 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alertes marchés publics</title>
-<meta name="description" content="Les nouveaux appels d'offres publics d'un métier et d'une ville, chaque matin, prêts à envoyer sur WhatsApp.">
+<meta name="description" content="Tous les appels d'offres publics du Maroc, filtrés par mot, ville, catégorie et date limite, avec alertes WhatsApp.">
 <meta name="theme-color" content="#0b5d36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marchés">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un bulletin de veille sobre, utile au chef d'entreprise pressé
-   IDEA: le registre officiel des avis, relu chaque matin pour toi
-   PICTURE: le message WhatsApp du jour, prêt à partir, puis la liste des marchés
+   IDEA: le registre officiel des avis, relu et trié pour toi
+   PICTURE: la liste des offres, chaque date limite bien visible
    COLOUR/TYPE: papier blanc, vert administratif, rouge pour l'urgence ; IBM Plex
-   LAYOUT: une colonne au téléphone ; message en tête, marchés dessous */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1210);--card:light-dark(#ffffff,#171b18);--ink:light-dark(#121512,#eef1ec);--muted:light-dark(#5b625c,#9ea79f);--line:light-dark(#e2e4de,#262c27);--green:light-dark(#0b5d36,#4fcf8a);--red:light-dark(#c3261c,#ff6b5e);--wa:#1fa855}
+   LAYOUT: une colonne au téléphone, filtres repliables collés en haut, fiche qui monte du bas */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1210);--card:light-dark(#ffffff,#171b18);--ink:light-dark(#121512,#eef1ec);--muted:light-dark(#5b625c,#9ea79f);--line:light-dark(#e2e4de,#262c27);--soft:light-dark(#f2f4ef,#131714);--green:light-dark(#0b5d36,#4fcf8a);--red:light-dark(#c3261c,#ff6b5e);--wa:#1fa855}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
-.wrap{max-width:860px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding-inline:max(4.5vw,14px)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 a{color:var(--green)}
-button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-.top{background:var(--green);color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 18px}
-.top small{font-size:13px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
-.top h1{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:clamp(30px,8vw,44px);margin-top:4px}
-.top p{margin:6px 0 0;font-size:14px;opacity:.9}
-.banner{padding:10px 0;font-size:14px}.banner.demo{background:#fff1b8;color:#3d3200}.banner.err{background:light-dark(#fde8e6,#3a1714);color:var(--red)}
-
+.top{background:var(--green);color:#fff;padding:max(16px,env(safe-area-inset-top)) 0 16px}
+.top small{font-size:12.5px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top h1{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:clamp(28px,7.5vw,42px);margin-top:2px}
+.top p{margin:4px 0 0;font-size:13.5px;opacity:.9}
+.banner{padding:10px 0;font-size:14px;background:#fff1b8;color:#3d3200}.banner.err{background:light-dark(#fde8e6,#3a1714);color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
-.stats div{padding:14px 10px;border-inline-end:1px solid var(--line)}.stats div:last-child{border:0}
-.stats b{display:block;font-family:"IBM Plex Sans Condensed",sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.05}
+.stats div{padding:12px 10px;border-inline-end:1px solid var(--line)}.stats div:last-child{border:0}
+.stats b{display:block;font-family:"IBM Plex Sans Condensed",sans-serif;font-size:clamp(22px,6.5vw,32px);line-height:1.05}
 .stats span{font-size:12.5px;color:var(--muted)}
-
-.msg{margin:22px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--wa)}
-.msg h2{font-size:19px;padding:16px 16px 0}
-.msg pre{margin:10px 16px 0;white-space:pre-wrap;word-break:break-word;font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;max-height:260px;overflow:auto;background:light-dark(#f3f6f1,#111512);padding:12px}
-.btns{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px 16px}
-.btn{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:700 15px "IBM Plex Sans",sans-serif;text-decoration:none;cursor:pointer}
-.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff;flex:1;justify-content:center}
-
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-.bar h2{font-size:22px}
-.tg{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer}
-.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.list{list-style:none;margin:10px 0 0;padding:0}
-.it{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:10px}
-.it h3{font-size:16.5px;font-weight:700;line-height:1.35}
-.meta{font-size:14px;color:var(--muted);margin-top:6px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-.dl{font-size:14px}.dl b{font-weight:700}
-.badge{font-size:12px;font-weight:700;padding:2px 8px;border:1px solid currentColor;margin-right:6px;vertical-align:2px}
-.badge.new{color:var(--green)}.urgent{color:var(--red)}
-.it a.go{font-weight:700;font-size:14.5px;min-height:44px;display:inline-flex;align-items:center}
-.tags{font-size:12.5px;color:var(--muted);margin-top:6px}
-.empty{padding:30px 0;color:var(--muted);text-align:center}
-footer{margin:30px 0 calc(30px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
+.install{background:var(--card);border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}.install .wrap{display:flex;align-items:center;gap:10px}.install span{flex:1}.x2{width:44px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:4px}
+.tab{flex:1;min-height:48px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;font-size:15px;cursor:pointer;color:var(--muted)}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--green)}
+.tab .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;font-size:12px;background:var(--red);color:#fff;border-radius:10px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><small>Alertes marchés publics</small><h1 id="ttl">Chargement…</h1><p id="upd"></p></div></header>
-<div class="banner demo" id="demo" hidden><div class="wrap">Exemples fictifs : les vrais marchés apparaîtront après la première collecte.</div></div>
+<header class="top"><div class="wrap"><small>Alertes marchés publics · Maroc</small><h1>Tous les appels d'offres</h1><p id="upd">Chargement…</p></div></header>
+<div class="install" id="inst" hidden><div class="wrap"><span id="instt"></span><button class="btn p" id="instb" hidden>Installer</button><button class="x2" id="instx" aria-label="Fermer">×</button></div></div>
+<div class="banner" id="demo" hidden><div class="wrap" id="demot"></div></div>
 <div class="banner err" id="err" hidden><div class="wrap" id="errt"></div></div>
 <div class="wrap"><div class="stats" id="stats"></div>
+<div class="tabs" role="tablist"><button class="tab" role="tab" data-t="offres" aria-selected="true">Offres</button><button class="tab" role="tab" data-t="alertes" aria-selected="false">Mes alertes<span class="n" id="nalert" hidden></span></button><button class="tab" role="tab" data-t="messages" aria-selected="false">Messages</button></div></div>
 
-<section class="msg" aria-labelledby="mh"><h2 id="mh">Message du jour</h2><pre id="msg"></pre>
-<div class="btns"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button class="btn" id="cp">Copier</button></div></section>
+<style>
+.filters:has(#adv:not([hidden])){position:static}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.srow{display:flex;gap:8px}
+.q{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);padding:0 14px;border-radius:0}
+.fbtn{min-height:48px;padding:0 14px;border:1px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer;white-space:nowrap}
+.fbtn b{display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;font-size:12px;background:var(--green);color:#fff;border-radius:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
+.chip{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.chip.u[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.adv label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.adv select,.adv input{min-height:46px;border:1px solid var(--line);background:var(--card);padding:0 10px;border-radius:0;width:100%;color:var(--ink)}
+.adv .w{grid-column:1/-1}
+.adv .ck{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.adv .ck input{width:22px;min-height:22px;accent-color:var(--green)}
+.acts2{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--green);border-color:var(--green);color:#fff}.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.count{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 4px;font-size:14px;color:var(--muted)}
+.count select{min-height:40px;border:1px solid var(--line);background:var(--card);padding:0 8px;max-width:55%}
+</style>
+<section id="p-offres">
+<div class="filters"><div class="wrap">
+ <div class="srow"><input class="q" id="q" type="search" placeholder="Mots : peinture, informatique, école…" aria-label="Rechercher par mots"><button class="fbtn" id="tgl" aria-expanded="false" aria-controls="adv">Filtres<b id="nf" hidden></b></button></div>
+ <div class="chips" id="cats"></div>
+ <div class="adv" id="adv" hidden>
+  <label class="w">Ville<select id="ville"></select></label>
+  <label>Date limite<select id="delai"><option value="">Toutes</option><option value="1">Demain au plus tard</option><option value="3">Sous 3 jours</option><option value="7">Sous 7 jours</option><option value="15">Sous 15 jours</option><option value="30">Sous 30 jours</option><option value="31+">Plus de 30 jours</option></select></label>
+  <label>Publiée<select id="pub"><option value="">Toutes</option><option value="0">Aujourd'hui</option><option value="3">Ces 3 derniers jours</option><option value="7">Cette semaine</option><option value="30">Ce mois-ci</option></select></label>
+  <label class="w">Procédure<select id="proc"></select></label>
+  <label class="w">Acheteur public<input id="ach" type="search" placeholder="Commune, province, université…"></label>
+  <label>Montant min. (DH)<input id="mmin" inputmode="numeric" placeholder="0"></label>
+  <label>Montant max. (DH)<input id="mmax" inputmode="numeric" placeholder="illimité"></label>
+  <label class="ck w"><input type="checkbox" id="clos"> Afficher aussi les offres clôturées</label>
+  <div class="acts2"><button class="btn p" id="save">🔔 Créer une alerte</button><button class="btn" id="share">Partager la recherche</button><button class="btn ghost" id="reset">Tout effacer</button></div>
+ </div>
+</div></div>
+<div class="wrap"><div class="count"><span id="cnt"></span><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="dl">Date limite proche</option><option value="m-">Montant décroissant</option><option value="m+">Montant croissant</option></select></div>
+<ol class="list" id="list"></ol><div style="text-align:center;margin:8px 0 26px"><button class="btn" id="more" hidden>Voir plus</button></div></div>
+</section>
 
-<div class="bar"><h2>Marchés trouvés</h2><button class="tg" id="open" aria-pressed="true">Encore ouverts</button></div>
-<ol class="list" id="list"></ol>
-<footer>Source : avis publiés sur le portail marocain des marchés publics (marchespublics.gov.ma), relus chaque matin. Vérifie toujours le dossier officiel avant de répondre.</footer>
-</div>
+<style>
+.list{list-style:none;margin:6px 0 0;padding:0}
+.it{background:var(--card);border:1px solid var(--line);padding:14px 14px 12px;margin-bottom:10px;cursor:pointer}
+.it:hover h3{text-decoration:underline}
+.it h3{font-size:16px;font-weight:700;line-height:1.35}
+.meta{font-size:13.5px;color:var(--muted);margin-top:5px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:14px}
+.row b{font-weight:700}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border:1px solid currentColor;margin:0 6px 4px 0;vertical-align:1px}
+.new{color:var(--green)}.urg{color:var(--red)}.closed{color:var(--muted)}
+.empty{padding:34px 0;color:var(--muted);text-align:center}
+.box{background:var(--card);border:1px solid var(--line);padding:16px;margin:14px 0}
+.box h3{font-size:17px}.box p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.box pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 "IBM Plex Sans",sans-serif;background:var(--soft);padding:12px;margin:10px 0 0;max-height:240px;overflow:auto}
+.box .acts2{margin-top:12px}
+.lead{font-size:14.5px;color:var(--muted);margin:16px 0 0}
+</style>
+<section id="p-alertes" class="wrap" hidden></section>
+<section id="p-messages" class="wrap" hidden></section>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow:auto;background:var(--bg);border-top:5px solid var(--green);padding:20px max(4.5vw,16px) calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet h2{font-size:21px;line-height:1.3;margin:8px 34px 4px 0}
+.x{position:absolute;top:8px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--ink)}
+.kv{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}.kv td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}.kv td:first-child{color:var(--muted);width:40%;padding-right:10px}
+.sheet .acts2{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.sheet .acts2 .full{grid-column:1/-1}
+footer{margin:26px 0 calc(30px + env(safe-area-inset-bottom));font-size:13px;color:var(--muted)}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st" hidden></section>
+<footer class="wrap">Source : avis publiés sur le portail marocain des marchés publics (marchespublics.gov.ma). Vérifie toujours le dossier officiel avant de répondre. Tes alertes restent sur ton téléphone.</footer>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let D=null,onlyOpen=true;
-const left=dl=>{const m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(dl||"");if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1]);const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
-function render(){
- const news=new Set(D.nouvelles);
- const rows=D.alertes.filter(a=>{const l=left(a.date_limite);return !onlyOpen||l==null||l>=0});
- $("list").innerHTML=rows.length?rows.map(a=>{const l=left(a.date_limite);return `<li class="it">
-  <h3>${news.has(a.id)?'<span class="badge new">NOUVEAU</span>':""}${esc(a.objet)}</h3>
-  <div class="meta">${esc(a.acheteur||"Acheteur non indiqué")}${a.lieu?" · "+esc(a.lieu):""}${a.reference?" · réf. "+esc(a.reference):""}</div>
-  ${a.mots&&a.mots.length?`<div class="tags">Mots trouvés : ${a.mots.map(esc).join(", ")}</div>`:""}
-  <div class="row"><span class="dl">Date limite <b class="num">${esc(a.date_limite||"—")}</b>${l!=null?` <span class="${l<7?"urgent":""}">(${l<0?"terminé":l===0?"aujourd'hui":l+" j"})</span>`:""}</span>
-  <a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Voir le dossier →</a></div></li>`}).join(""):`<li class="empty">Aucun marché ${onlyOpen?"encore ouvert ":""}pour l'instant.</li>`}
-fetch("data/alertes.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- D=d;$("ttl").textContent=`${d.metier} · ${d.ville}`;
- $("upd").textContent="Mis à jour le "+new Date(d.genere_le).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"});
- $("demo").hidden=!d.demo;
- if(d.erreur){$("err").hidden=false;$("errt").textContent="La collecte de ce matin a échoué ("+d.erreur+"). Les marchés déjà trouvés restent affichés."}
- const open=d.alertes.filter(a=>{const l=left(a.date_limite);return l==null||l>=0}).length;
- $("stats").innerHTML=[[d.nouvelles.length,"nouveaux aujourd'hui"],[open,"encore ouverts"],[d.consultations_lues,"avis lus ce matin"]].map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join("");
- $("msg").textContent=d.message;$("wa").href="https://wa.me/?text="+encodeURIComponent(d.message);
- render()}).catch(()=>{$("ttl").textContent="Pas encore de données";$("list").innerHTML='<li class="empty">La première collecte arrive demain matin.</li>'});
-$("cp").onclick=()=>{const b=$("cp");(navigator.clipboard?navigator.clipboard.writeText(D?D.message:""):Promise.reject()).then(()=>b.textContent="Copié ✓",()=>b.textContent="Copie impossible")};
-$("open").onclick=()=>{onlyOpen=!onlyOpen;$("open").setAttribute("aria-pressed",String(onlyOpen));if(D)render()};
+const fold=s=>String(s||"").toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"");
+const dh=v=>v?Math.round(v).toLocaleString("fr-FR").replace(/ | /g," ")+" DH":"";
+const num=v=>{const s=String(v||"").replace(/[^\d]/g,"");return s?+s:null};
+const today=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const days=o=>{if(!o.date_limite)return null;const d=new Date(o.date_limite);d.setHours(0,0,0,0);return Math.round((d-today())/864e5)};
+const fdl=o=>o.date_limite?new Date(o.date_limite).toLocaleString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+const ago=d=>d?Math.round((today()-new Date(d+"T00:00"))/864e5):null;
+const CATS=["Travaux","Fournitures","Services"];
+const DEF={q:"",cat:"",ville:"",delai:"",pub:"",proc:"",ach:"",mmin:"",mmax:"",clos:false,sort:"new"};
+let D=null,M=null,F={...DEF},shown=30,openId=null;
+let ALERTS=[];try{ALERTS=JSON.parse(localStorage.getItem("am-alertes")||"[]")}catch(e){}
+const saveA=()=>{try{localStorage.setItem("am-alertes",JSON.stringify(ALERTS))}catch(e){}};
+const isNew=o=>D.nouvelles.includes(o.id);
+
+// ---------- filtres <-> URL
+function toHash(f){const p=new URLSearchParams();for(const[k,v]of Object.entries(f))if(v!==DEF[k]&&v!=="")p.set(k,v===true?"1":v);return p.toString()}
+function fromHash(){const p=new URLSearchParams(location.hash.slice(1));const f={...DEF};for(const k of Object.keys(DEF))if(p.has(k))f[k]=k==="clos"?p.get(k)==="1":p.get(k);return f}
+function writeUI(){$("q").value=F.q;for(const k of["ville","delai","pub","proc","sort"])$(k).value=F[k];$("ach").value=F.ach;$("mmin").value=F.mmin;$("mmax").value=F.mmax;$("clos").checked=F.clos;cats()}
+function readUI(){F={...F,q:$("q").value.trim(),ville:$("ville").value,delai:$("delai").value,pub:$("pub").value,proc:$("proc").value,ach:$("ach").value.trim(),mmin:$("mmin").value.trim(),mmax:$("mmax").value.trim(),clos:$("clos").checked,sort:$("sort").value}}
+
+function match(o,f){
+ const j=days(o);
+ if(!f.clos&&j!=null&&j<0)return false;
+ if(f.cat&&o.categorie!==f.cat)return false;
+ if(f.ville&&o.ville!==f.ville)return false;
+ if(f.proc&&o.procedure!==f.proc)return false;
+ if(f.q){const t=fold(o.objet+" "+o.acheteur+" "+o.reference+" "+o.lieu);if(!fold(f.q).split(/[\s,]+/).filter(Boolean).every(w=>t.includes(w)))return false}
+ if(f.ach&&!fold(o.acheteur).includes(fold(f.ach)))return false;
+ if(f.delai){if(j==null)return false;if(f.delai==="31+"){if(j<=30)return false}else if(j>+f.delai)return false}
+ if(f.pub!==""){const a=ago(o.publie||o.vu_le.slice(0,10));if(a==null||a>+f.pub)return false}
+ const mn=num(f.mmin),mx=num(f.mmax);
+ if(mn&&!(o.estimation>=mn))return false;if(mx&&!(o.estimation&&o.estimation<=mx))return false;
+ return true}
+function sorted(r){const s=F.sort,big=9e15;return r.sort(s==="dl"?(a,b)=>(a.date_limite||"9").localeCompare(b.date_limite||"9"):s==="m-"?(a,b)=>(b.estimation||0)-(a.estimation||0):s==="m+"?(a,b)=>(a.estimation||big)-(b.estimation||big):(a,b)=>(b.publie||b.vu_le).localeCompare(a.publie||a.vu_le))}
+function nActive(){return["ville","delai","pub","proc","ach","mmin","mmax"].filter(k=>F[k]).length+(F.clos?1:0)}
+
+// ---------- rendu
+function cats(){const open=D.offres.filter(o=>(days(o)??0)>=0);
+ $("cats").innerHTML=[["","Toutes",open.length],...CATS.map(c=>[c,c,open.filter(o=>o.categorie===c).length])].map(([v,l,n])=>`<button class="chip" data-c="${v}" aria-pressed="${F.cat===v}">${l} <span class="num">${n}</span></button>`).join("")
+ +`<button class="chip u" data-u="3" aria-pressed="${F.delai==="3"}">⏰ Clôture sous 3 j</button><button class="chip u" data-n="1" aria-pressed="${F.pub==="0"}">🆕 Du jour</button>`}
+function card(o){const j=days(o);
+ return `<li class="it" data-id="${esc(o.id)}" tabindex="0" role="button">
+ ${isNew(o)?'<span class="badge new">NOUVEAU</span>':""}${j!=null&&j<0?'<span class="badge closed">CLÔTURÉ</span>':j!=null&&j<=3?`<span class="badge urg">${j===0?"AUJOURD'HUI":"J-"+j}</span>`:""}
+ <h3>${esc(o.objet)}</h3><div class="meta">${esc(o.acheteur)} · 📍 ${esc(o.ville)}</div>
+ <div class="row"><span>${esc(o.categorie)}${o.estimation?` · <b class="num">${dh(o.estimation)}</b>`:""}</span><span>Limite <b class="num ${j!=null&&j<=3&&j>=0?"urg":""}">${o.date_limite?new Date(o.date_limite).toLocaleDateString("fr-FR"):"—"}</b>${j!=null&&j>=0?` <span class="muted">(${j} j)</span>`:""}</span></div></li>`}
+function list(){
+ const r=sorted(D.offres.filter(o=>match(o,F)));
+ $("cnt").textContent=`${r.length.toLocaleString("fr-FR")} offre${r.length>1?"s":""}`;
+ $("list").innerHTML=r.length?r.slice(0,shown).map(card).join(""):`<li class="empty">Aucune offre avec ces filtres.<br><button class="btn ghost" style="margin-top:12px" onclick="document.getElementById('reset').click()">Effacer les filtres</button></li>`;
+ $("more").hidden=r.length<=shown;$("more").textContent=`Voir plus (${r.length-shown})`;
+ const n=nActive();$("nf").hidden=!n;$("nf").textContent=n;
+ try{history.replaceState(null,"","#"+toHash(F))}catch(e){}}
+function apply(){readUI();shown=30;cats();list()}
+
+// ---------- fiche
+function ics(o){const d=new Date(o.date_limite),p=n=>String(n).padStart(2,"0"),z=x=>`${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`;
+ const e=new Date(d.getTime()+36e5),t=s=>String(s).replace(/([,;\\])/g,"\\$1").replace(/\n/g,"\\n");
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//alertes-marches//FR","BEGIN:VEVENT",`UID:${o.id.replace(/[^\w]/g,"")}@alertes-marches`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(d)}`,`DTEND:${z(e)}`,`SUMMARY:${t("Date limite – "+o.objet.slice(0,90))}`,`DESCRIPTION:${t(o.acheteur+"\n"+o.url)}`,`URL:${o.url}`,
+  "BEGIN:VALARM","TRIGGER:-P3D","ACTION:DISPLAY","DESCRIPTION:Date limite dans 3 jours","END:VALARM","BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Date limite demain","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")}
+function one(o){const j=days(o);return `📢 ${o.objet}\n🏛 ${o.acheteur} · 📍 ${o.ville}${o.estimation?"\n💰 Estimation : "+dh(o.estimation):""}\n⏰ Date limite : ${fdl(o)}${j!=null&&j>=0?` (b9at ${j} j)`:""}\n🔗 ${o.url}`}
+function sheet(id){const o=D.offres.find(x=>x.id===id);if(!o)return;openId=id;const j=days(o);
+ $("sheet").innerHTML=`<button class="x" id="x" aria-label="Fermer">×</button>
+ ${isNew(o)?'<span class="badge new">NOUVEAU</span>':""}${j!=null&&j>=0&&j<=3?`<span class="badge urg">J-${j}</span>`:""}<span class="meta">${esc(o.categorie)}${o.reference?" · réf. "+esc(o.reference):""}</span>
+ <h2 id="st">${esc(o.objet)}</h2>
+ <table class="kv"><tbody>
+ <tr><td>Acheteur public</td><td>${esc(o.acheteur)}</td></tr><tr><td>Lieu</td><td>${esc(o.lieu||o.ville)}</td></tr>
+ <tr><td>Procédure</td><td>${esc(o.procedure||"—")}</td></tr>
+ <tr><td>Date limite</td><td><b>${esc(fdl(o))}</b>${j!=null?`<br><span class="${j<=3&&j>=0?"urg":"meta"}">${j<0?"clôturé":j===0?"aujourd'hui":"dans "+j+" jour"+(j>1?"s":"")}</span>`:""}</td></tr>
+ ${o.estimation?`<tr><td>Estimation</td><td class="num">${dh(o.estimation)}</td></tr>`:""}${o.caution?`<tr><td>Caution provisoire</td><td class="num">${dh(o.caution)}</td></tr>`:""}
+ <tr><td>Publiée le</td><td>${o.publie?new Date(o.publie).toLocaleDateString("fr-FR"):"—"}</td></tr></tbody></table>
+ <div class="acts2"><a class="btn p full" href="${esc(o.url)}" target="_blank" rel="noopener">Voir le dossier officiel</a>
+ <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(one(o))}" target="_blank" rel="noopener">WhatsApp</a>
+ ${o.date_limite?`<button class="btn" id="cal">📅 Calendrier</button>`:"<span></span>"}</div>`;
+ $("sheet").hidden=$("scrim").hidden=false;document.body.style.overflow="hidden";$("x").focus();$("x").onclick=close;
+ if($("cal"))$("cal").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics(o)],{type:"text/calendar"}));a.download="date-limite.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}
+function close(){$("sheet").hidden=$("scrim").hidden=true;document.body.style.overflow="";const c=openId&&document.querySelector(`[data-id="${CSS.escape(openId)}"]`);openId=null;if(c)c.focus()}
+
+// ---------- mes alertes (sur le téléphone)
+function alertMsg(a){const r=D.offres.filter(o=>match(o,{...a.f,clos:false}));const seen=new Set(a.vus||[]);
+ const nouv=r.filter(o=>!seen.has(o.id)),rap=r.filter(o=>seen.has(o.id)&&[7,3,1].includes(days(o))).sort((x,y)=>x.date_limite.localeCompare(y.date_limite));
+ if(!nouv.length&&!rap.length)return{txt:`Salam 👋 Ma kayn walou jdid f « ${a.nom} » lyoum.`,nouv,rap,r};
+ const L=[`Salam 👋 Alertes « ${a.nom} » – ${new Date().toLocaleDateString("fr-FR")}`,""];
+ if(nouv.length){L.push(`🆕 ${nouv.length} offre${nouv.length>1?"s":""} jdida :`,"");nouv.slice(0,15).forEach((o,i)=>L.push(`${i+1}) ${one(o).slice(3)}`,""));if(nouv.length>15)L.push(`… w ${nouv.length-15} okhrin f l'appli.`,"")}
+ if(rap.length){L.push("⏳ Rappel – date limite qriba :","");rap.forEach(o=>{const j=days(o);L.push(`• ${j===1?"Ghda":"Mn daba "+j+" jours"} : ${o.objet.slice(0,140)}`,`   ⏰ ${fdl(o)} · 🔗 ${o.url}`,"")})}
+ L.push("Bghiti chi wa7ed ? Jawbni hna 👇");return{txt:L.join("\n"),nouv,rap,r}}
+function badge(){const n=ALERTS.reduce((s,a)=>s+alertMsg(a).nouv.length,0);$("nalert").hidden=!n;$("nalert").textContent=n}
+function alertes(){
+ $("p-alertes").innerHTML=`<p class="lead">Une alerte garde tes filtres. Chaque jour, elle te montre les <b>nouvelles offres</b> et les <b>rappels de date limite</b> (J-7, J-3, J-1), prêts à envoyer sur WhatsApp à ton client.</p>`+
+ (ALERTS.length?ALERTS.map((a,i)=>{const m=alertMsg(a);return `<div class="box"><h3>${esc(a.nom)}</h3><p>${m.r.length} offre${m.r.length>1?"s":""} ouverte${m.r.length>1?"s":""} · <b class="new">${m.nouv.length} nouvelle${m.nouv.length>1?"s":""}</b> · <b class="urg">${m.rap.length} rappel${m.rap.length>1?"s":""}</b></p>
+ <pre>${esc(m.txt)}</pre><div class="acts2"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m.txt)}" target="_blank" rel="noopener" data-sent="${i}">Envoyer sur WhatsApp</a><button class="btn" data-open="${i}">Voir les offres</button><button class="btn ghost" data-lu="${i}">Marquer comme lu</button><button class="btn ghost" data-del="${i}">Supprimer</button></div></div>`}).join("")
+ :`<div class="box"><h3>Aucune alerte</h3><p>Va dans « Offres », choisis tes filtres (mots, ville, catégorie…), puis touche « 🔔 Créer une alerte ».</p></div>`);badge()}
+function markRead(i){const a=ALERTS[i];a.vus=D.offres.filter(o=>match(o,{...a.f,clos:false})).map(o=>o.id);saveA();alertes()}
+
+// ---------- messages préparés chaque matin (profils.json)
+function messages(){
+ $("p-messages").innerHTML=`<p class="lead">Messages préparés chaque matin pour les profils de clients définis dans <code>profils.json</code> sur GitHub.</p>`+
+ (M?M.messages.map(m=>`<div class="box"><h3>${esc(m.profil)}</h3><p><b class="new">${m.nouveaux} nouvelle${m.nouveaux>1?"s":""}</b> · <b class="urg">${m.rappels} rappel${m.rappels>1?"s":""}</b></p><pre>${esc(m.message)}</pre>
+ <div class="acts2"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m.message)}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button class="btn" data-copy="${esc(m.profil)}">Copier</button></div></div>`).join(""):`<div class="box"><p>Pas encore de messages.</p></div>`)}
+
+// ---------- événements
+function tab(t){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===t)));for(const p of["offres","alertes","messages"])$("p-"+p).hidden=p!==t;if(t==="alertes")alertes();if(t==="messages")messages();window.scrollTo(0,0)}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+let deb;$("q").oninput=()=>{clearTimeout(deb);deb=setTimeout(apply,200)};
+for(const k of["ville","delai","pub","proc","sort","clos"])$(k).onchange=apply;
+for(const k of["ach","mmin","mmax"])$(k).oninput=()=>{clearTimeout(deb);deb=setTimeout(apply,300)};
+$("tgl").onclick=()=>{const o=$("adv").hidden;$("adv").hidden=!o;$("tgl").setAttribute("aria-expanded",String(o))};
+$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.u)F.delai=F.delai==="3"?"":"3";else if(b.dataset.n)F.pub=F.pub==="0"?"":"0";else F.cat=b.dataset.c;writeUI();apply()};
+$("reset").onclick=()=>{F={...DEF};writeUI();apply()};
+$("more").onclick=()=>{shown+=30;list()};
+$("list").onclick=e=>{const c=e.target.closest("[data-id]");if(c)sheet(c.dataset.id)};
+$("list").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.id){e.preventDefault();sheet(e.target.dataset.id)}};
+$("scrim").onclick=close;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)close()});
+$("share").onclick=()=>{readUI();const u=location.origin+location.pathname+"#"+toHash(F);const b=$("share");(navigator.share?navigator.share({title:"Appels d'offres",url:u}):navigator.clipboard?navigator.clipboard.writeText(u).then(()=>b.textContent="Lien copié ✓"):Promise.reject()).catch(()=>{})};
+$("save").onclick=()=>{readUI();const parts=[F.q,F.cat,F.ville].filter(Boolean);const nom=(prompt("Nom de l'alerte (ex. : client, métier, ville)",parts.join(" · ")||"Mon alerte")||"").trim();if(!nom)return;
+ ALERTS.unshift({nom,f:{...F},vus:[],cree:new Date().toISOString()});saveA();tab("alertes")};
+$("p-alertes").onclick=e=>{const b=e.target.closest("[data-open],[data-del],[data-lu],[data-sent]");if(!b)return;
+ if(b.dataset.open!=null){F={...DEF,...ALERTS[+b.dataset.open].f};writeUI();tab("offres");apply()}
+ else if(b.dataset.del!=null){if(b.dataset.ok){ALERTS.splice(+b.dataset.del,1);saveA();alertes()}else{b.dataset.ok=1;b.textContent="Confirmer"}}
+ else if(b.dataset.lu!=null)markRead(+b.dataset.lu);
+ else if(b.dataset.sent!=null)setTimeout(()=>markRead(+b.dataset.sent),800)};
+$("p-messages").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;const m=M.messages.find(x=>x.profil===b.dataset.copy);(navigator.clipboard?navigator.clipboard.writeText(m.message):Promise.reject()).then(()=>b.textContent="Copié ✓",()=>b.textContent="Copie impossible")};
+
+// ---------- installation comme une appli (Android, iPhone, ordinateur)
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+let dismissed=false;try{dismissed=localStorage.getItem("am-inst")==="1"}catch(e){}
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!dismissed&&!standalone){$("instt").textContent="Installe l'appli sur ton téléphone : accès en un geste, même hors connexion.";$("instb").hidden=false;$("inst").hidden=false}});
+if(!standalone&&!dismissed&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("instt").innerHTML="Pour l'installer sur ton iPhone : touche <b>Partager</b> ⬆️ puis <b>Sur l'écran d'accueil</b>.";$("inst").hidden=false}
+$("instb").onclick=()=>{if(deferred){deferred.prompt();deferred=null}$("inst").hidden=true};
+$("instx").onclick=()=>{$("inst").hidden=true;try{localStorage.setItem("am-inst","1")}catch(e){}};
+
+Promise.all([fetch("data/offres.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("data/messages.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,m])=>{
+ D=d;M=m;
+ $("upd").textContent=`Mis à jour le ${new Date(d.genere_le).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}`;
+ if(d.demo){$("demo").hidden=false;$("demot").textContent="Exemples fictifs pour tester l'appli. "+(d.source_note||"")}
+ if(d.erreur){$("err").hidden=false;$("errt").textContent="La collecte de ce matin a échoué. Les offres déjà connues restent affichées."}
+ const open=d.offres.filter(o=>(days(o)??0)>=0);
+ $("stats").innerHTML=[[open.length,"offres en cours"],[d.nouvelles.length,"nouvelles aujourd'hui"],[open.filter(o=>days(o)<=3).length,"clôturent sous 3 j"]].map(([v,l])=>`<div><b class="num">${v.toLocaleString("fr-FR")}</b><span>${l}</span></div>`).join("");
+ const cnt=(k)=>{const c={};open.forEach(o=>c[o[k]]=(c[o[k]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+ $("ville").innerHTML=`<option value="">Toutes les villes</option>`+cnt("ville").map(([v,n])=>`<option value="${esc(v)}">${esc(v)} (${n})</option>`).join("");
+ $("proc").innerHTML=`<option value="">Toutes</option>`+cnt("procedure").filter(([v])=>v).map(([v,n])=>`<option value="${esc(v)}">${esc(v)} (${n})</option>`).join("");
+ F=fromHash();writeUI();if(nActive()){$("adv").hidden=false;$("tgl").setAttribute("aria-expanded","true")}list();badge()
+}).catch(()=>{$("upd").textContent="Pas encore de données.";$("list").innerHTML='<li class="empty">La première collecte arrive bientôt.</li>'});
 }
 </script>
 </body>

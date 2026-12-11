@@ -1,29 +1,27 @@
 # Alertes marchés publics
 
-Chaque matin à 7 h 17 (heure du Maroc), un robot lit les appels d'offres en cours sur
-[marchespublics.gov.ma](https://www.marchespublics.gov.ma), garde ceux d'**un métier** et d'**une ville**,
-et prépare le message WhatsApp du jour.
+Tous les appels d'offres publics du Maroc, avec recherche par mots, ville, catégorie, procédure,
+acheteur, montant, date de publication et date limite. Alertes enregistrées sur le téléphone,
+messages WhatsApp prêts à envoyer (nouvelles offres + rappels J-7, J-3, J-1), ajout au calendrier.
 
-Site : https://djoe555.github.io/alertes-marches/
+- Appli : https://djoe555.github.io/alertes-marches/
+- Installable sur **Android** (bouton « Installer ») et **iPhone** (Partager › Sur l'écran d'accueil).
 
-## Changer de métier ou de ville
+## Source des données
 
-Modifie `config.json` :
+Le portail [marchespublics.gov.ma](https://www.marchespublics.gov.ma) bloque les accès automatiques depuis
+des serveurs (HTTP 433). La collecte est donc **en pause** (`config.json › source.actif = false`) et l'appli
+affiche des exemples réalistes. Une demande d'autorisation est en cours auprès de la TGR ; dès l'accord,
+passer `actif` à `true` suffit.
 
-- `metier` et `ville` : ce qui s'affiche dans le titre et le message ;
-- `mots_metier` : les mots à chercher dans l'objet du marché ;
-- `mots_ville` : les villes et communes à accepter (français et arabe).
+## Profils de clients
+
+`profils.json` : un bloc par client (mots, villes, catégories, rappels). Chaque matin à 7 h 17,
+le message WhatsApp de chaque profil est préparé dans l'onglet « Messages ».
 
 ## Lancer à la main
 
 ```bash
 pip install -r requirements.txt
-python alertes.py --demo   # exemples, sans réseau
-python alertes.py          # vraie collecte
+python alertes.py --demo
 ```
-
-## Règles
-
-- Accès poli : quelques pages par jour, 4 secondes de pause entre deux pages.
-- Uniquement des avis publics ; aucune donnée personnelle.
-- Le service vend le tri et l'alerte : il renvoie toujours vers le dossier officiel.

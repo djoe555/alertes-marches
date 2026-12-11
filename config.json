@@ -1,8 +1,10 @@
 {
-  "metier": "BTP",
-  "ville": "Meknès",
-  "mots_metier": ["travaux", "construction", "aménagement", "amenagement", "réhabilitation", "rehabilitation", "réfection", "refection", "voirie", "assainissement", "bâtiment", "batiment", "maçonnerie", "maconnerie", "peinture", "étanchéité", "etancheite", "gros oeuvre", "gros œuvre", "menuiserie", "plomberie", "électricité", "electricite", "génie civil", "genie civil", "mise à niveau", "entretien des bâtiments"],
-  "mots_ville": ["meknès", "meknes", "مكناس", "el hajeb", "elhajeb", "الحاجب", "ifrane", "إفران", "boufakrane", "toulal", "ouislane", "zerhoun"],
-  "pages_max": 10,
-  "pause_secondes": 4
+  "source": {
+    "actif": false,
+    "pourquoi_inactif": "Le portail bloque les accès automatiques depuis des serveurs (HTTP 433). Demande d'autorisation envoyée à la TGR.",
+    "pages_max": 60,
+    "pause_secondes": 5
+  },
+  "garder_jours_apres_cloture": 7,
+  "villes": ["Casablanca", "Rabat", "Salé", "Témara", "Kénitra", "Fès", "Meknès", "Marrakech", "Tanger", "Tétouan", "Agadir", "Oujda", "Nador", "Al Hoceima", "Béni Mellal", "Khouribga", "Settat", "El Jadida", "Safi", "Essaouira", "Errachidia", "Ouarzazate", "Midelt", "Ifrane", "El Hajeb", "Khénifra", "Taza", "Larache", "Guelmim", "Laâyoune", "Dakhla", "Tiznit", "Taroudant", "Berrechid", "Mohammédia", "Sidi Kacem", "Sidi Slimane", "Azrou", "Zagora", "Tinghir", "Chefchaouen", "Berkane", "Taourirt", "Figuig", "Boujdour", "Smara", "Tan-Tan", "Benslimane", "Youssoufia", "Kelâa des Sraghna", "Fquih Ben Salah", "Ouazzane", "Sefrou", "Boulemane", "Moulay Yacoub", "Taounate", "Guercif", "Driouch", "Jerada", "Assa-Zag", "Sidi Ifni", "Chtouka Aït Baha", "Inezgane", "Al Haouz", "Chichaoua", "Rehamna", "Sidi Bennour", "Nouaceur", "Médiouna", "Skhirate"]
 }

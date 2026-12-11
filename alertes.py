@@ -1,12 +1,15 @@
-"""Alertes marchés publics : récupère les consultations en cours sur marchespublics.gov.ma,
-garde celles d'un métier et d'une ville, et prépare le message WhatsApp du jour.
+"""Alertes marchés publics — moteur de collecte et d'alertes.
+
+Récupère toutes les consultations en cours sur marchespublics.gov.ma (quand l'accès est autorisé),
+les enrichit (ville, catégorie, montant, jours restants), les publie pour le site, et prépare pour
+chaque profil d'alerte (profils.json) le message WhatsApp du jour : nouvelles offres + rappels de date limite.
 
 Usage :
-    python alertes.py            # vraie collecte (GitHub Actions, chaque matin)
-    python alertes.py --demo     # données d'exemple, sans réseau
+    python alertes.py           # collecte réelle si config.json › source.actif vaut true, sinon exemples
+    python alertes.py --demo    # exemples réalistes, sans réseau
 
-Accès poli : quelques pages par jour, une pause entre chaque page, un User-Agent qui dit qui on est.
-On ne garde que des informations publiques (avis d'appels d'offres), aucune donnée personnelle.
+Accès poli : pages lues lentement, pause entre deux pages, User-Agent explicite.
+Uniquement des avis publics ; aucune donnée personnelle.
 """
 from __future__ import annotations
 
@@ -37,6 +40,9 @@ LABELS = {
     "lieu": ["Lieu d'exécution", "Lieu d'execution", "Lieu"],
     "categorie": ["Catégorie", "Categorie"],
     "procedure": ["Procédure", "Procedure", "Type de procédure"],
+    "estimation": ["Estimation", "Montant estimatif", "Estimation (en Dhs TTC)"],
+    "caution": ["Caution provisoire", "Caution"],
+    "publie": ["Date de publication", "Publié le", "Mise en ligne"],
 }
 ALL_LABELS = sorted({l for ls in LABELS.values() for l in ls}, key=len, reverse=True)
 
@@ -154,7 +160,7 @@ def fetch_real() -> tuple[list[dict], dict]:
     from bs4 import BeautifulSoup
     s = requests.Session()
     s.headers.update({"User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9"})
-    pause = CFG.get("pause_secondes", 4)
+    pause = CFG["source"].get("pause_secondes", 5)
     info = {"pages": 0, "taille_page": None}
 
     r = s.get(LIST_URL, timeout=60)
@@ -180,7 +186,7 @@ def fetch_real() -> tuple[list[dict], dict]:
     items = parse_results(html)
     info["pages"] = 1
     log(f"page 1 : {len(items)} consultations")
-    while info["pages"] < CFG.get("pages_max", 10):
+    while info["pages"] < CFG["source"].get("pages_max", 60):
         tgt = next_target(soup)
         if not tgt:
             break
@@ -201,111 +207,242 @@ def fetch_real() -> tuple[list[dict], dict]:
 
 
 def fetch_demo() -> tuple[list[dict], dict]:
-    today = datetime.now(MAROC)
-    exemples = [
-        ("Travaux de réhabilitation de l'école primaire Al Massira", "Direction provinciale de l'Éducation nationale de Meknès", "Meknès", 21),
-        ("Travaux d'aménagement de la voirie du quartier Marjane", "Commune de Meknès", "Meknès", 15),
-        ("Fourniture de matériel informatique", "Université Moulay Ismail", "Meknès", 18),
-        ("Travaux d'étanchéité et de peinture du centre de santé", "Délégation de la Santé d'El Hajeb", "El Hajeb", 12),
-        ("Travaux de construction d'un foyer féminin", "Province d'Ifrane", "Ifrane", 25),
-        ("Travaux d'assainissement liquide", "Commune de Tanger", "Tanger", 20),
-        ("Prestations de gardiennage", "Commune de Meknès", "Meknès", 14),
-    ]
+    """Exemples réalistes et stables d'un jour à l'autre (même graine = mêmes offres)."""
+    import random
+    now = datetime.now(MAROC)
+    rnd = random.Random(int(now.strftime("%Y%W")))  # change chaque semaine, stable dans la journée
+    modeles = {
+        "Travaux": ["Travaux de réhabilitation de l'école {x}", "Travaux d'aménagement de la voirie du quartier {x}",
+                    "Travaux de construction d'un centre de santé à {v}", "Travaux d'étanchéité et de peinture du lycée {x}",
+                    "Travaux d'assainissement liquide du douar {x}", "Travaux de mise à niveau du stade municipal de {v}",
+                    "Travaux de réfection des bâtiments administratifs de la province de {v}", "Travaux d'éclairage public à {v}"],
+        "Fournitures": ["Fourniture de matériel informatique pour la {a}", "Achat de mobilier de bureau pour la {a}",
+                        "Fourniture de produits d'entretien", "Acquisition de véhicules utilitaires",
+                        "Fourniture de médicaments et dispositifs médicaux", "Achat de fournitures scolaires",
+                        "Fourniture de carburant et lubrifiants", "Acquisition d'imprimantes et consommables"],
+        "Services": ["Prestations de gardiennage et de surveillance des locaux de la {a}", "Prestations de nettoyage des bâtiments de la {a}",
+                     "Étude technique pour l'aménagement du centre de {v}", "Maintenance du réseau informatique et des serveurs de la {a}",
+                     "Organisation d'une formation au profit du personnel de la {a}", "Location de véhicules avec chauffeur",
+                     "Restauration et hébergement des participants", "Assistance technique au suivi des travaux"],
+    }
+    acheteurs = ["Commune de {v}", "Province de {v}", "Direction provinciale de l'Éducation nationale de {v}",
+                 "Délégation de la Santé de {v}", "Agence urbaine de {v}", "Université de {v}", "Région de {v}"]
+    quartiers = ["Al Massira", "Ibn Sina", "Hay Salam", "Al Wahda", "Ennasr", "Al Amal", "Moulay Ismail", "Al Qods", "Annahda", "Ouled Taleb"]
+    procs = ["Appel d'offres ouvert"] * 6 + ["Appel d'offres restreint", "Concours", "Bon de commande", "Appel à manifestation d'intérêt"]
+    villes = CFG["villes"]
+    poids = [6 if v in ("Casablanca", "Rabat", "Marrakech", "Fès", "Tanger") else 3 if v in ("Meknès", "Agadir", "Oujda", "Kénitra") else 1 for v in villes]
     out = []
-    for i, (objet, acheteur, lieu, j) in enumerate(exemples):
-        lim = (today + timedelta(days=j)).strftime("%d/%m/%Y") + " 10:00"
-        ref = f"{i+1:02d}/2026/DEMO"
-        out.append({"id": f"demo:{i}", "ref_id": str(i), "org": "demo", "reference": ref, "objet": objet,
-                    "acheteur": acheteur, "lieu": lieu, "categorie": "Travaux" if "Travaux" in objet else "Fournitures",
-                    "procedure": "Appel d'offres ouvert", "date_limite": lim, "url": BASE,
-                    "texte": f"{ref} {objet} {acheteur} {lieu}"})
+    for i in range(140):
+        cat = rnd.choice(["Travaux"] * 5 + ["Fournitures"] * 3 + ["Services"] * 3)
+        v = rnd.choices(villes, poids)[0]
+        a = rnd.choice(acheteurs).format(v=v)
+        objet = rnd.choice(modeles[cat]).format(x=rnd.choice(quartiers), v=v, a=a.split(" de ")[0].lower())
+        pub = now - timedelta(days=rnd.choices(range(0, 30), [8] + [4] * 3 + [2] * 26)[0], hours=rnd.randint(0, 9))
+        lim = pub + timedelta(days=rnd.randint(10, 45))
+        lim = lim.replace(hour=rnd.choice([9, 10, 11, 14]), minute=0, second=0, microsecond=0)
+        est = round(rnd.choice([rnd.uniform(5e4, 5e5), rnd.uniform(5e5, 5e6), rnd.uniform(5e6, 4e7)]) / 1000) * 1000 if cat == "Travaux" else round(rnd.uniform(3e4, 2e6) / 1000) * 1000
+        ref = f"{rnd.randint(1, 120):02d}/{now.year}/{''.join(w[0] for w in a.split()[:3]).upper()}"
+        out.append({"id": f"demo:{i}", "ref_id": str(i), "org": "demo", "reference": ref, "objet": objet, "acheteur": a,
+                    "lieu": v, "categorie": cat, "procedure": rnd.choice(procs) if cat != "Travaux" or rnd.random() > .2 else "Appel d'offres ouvert",
+                    "date_limite": lim.strftime("%d/%m/%Y %H:%M"), "publie": pub.strftime("%d/%m/%Y"),
+                    "estimation": f"{est:,.0f}".replace(",", " "), "caution": f"{round(est * .015 / 100) * 100:,.0f}".replace(",", " "),
+                    "url": BASE, "texte": f"{ref} {objet} {a} {v}", "_vu": pub.isoformat(timespec="seconds")})
+    # quelques cas fixes pour montrer les alertes : nouveautés du jour et rappels à J-7, J-3, J-1
+    fixes = [
+        ("Travaux de réhabilitation de l'école primaire Al Massira", "Direction provinciale de l'Éducation nationale de Meknès", "Meknès", 0, 21, 1_850_000),
+        ("Travaux d'aménagement de la voirie du quartier Marjane", "Commune de Meknès", "Meknès", 0, 18, 6_400_000),
+        ("Travaux d'étanchéité et de peinture du centre de santé", "Délégation de la Santé d'El Hajeb", "El Hajeb", 12, 3, 420_000),
+        ("Travaux de construction d'un foyer féminin", "Province d'Ifrane", "Ifrane", 20, 7, 2_300_000),
+        ("Fourniture de matériel informatique pour la direction régionale", "Région de Rabat", "Rabat", 0, 25, 950_000),
+        ("Maintenance du réseau informatique et des serveurs", "Commune de Casablanca", "Casablanca", 15, 1, 600_000),
+    ]
+    for k, (objet, a, v, age, reste, est) in enumerate(fixes):
+        pub = now - (timedelta(minutes=5) if age == 0 else timedelta(days=age))
+        lim = (now + timedelta(days=reste)).replace(hour=10, minute=0, second=0, microsecond=0)
+        cat = "Travaux" if objet.startswith("Travaux") else "Fournitures" if objet.startswith("Fourniture") else "Services"
+        out.append({"id": f"demo:f{k}", "ref_id": f"f{k}", "org": "demo", "reference": f"{k + 7:02d}/{now.year}/EX",
+                    "objet": objet, "acheteur": a, "lieu": v, "categorie": cat, "procedure": "Appel d'offres ouvert",
+                    "date_limite": lim.strftime("%d/%m/%Y %H:%M"), "publie": pub.strftime("%d/%m/%Y"),
+                    "estimation": str(est), "caution": str(round(est * .015)), "url": BASE, "texte": f"{objet} {a} {v}",
+                    "_vu": pub.isoformat(timespec="seconds")})
     return out, {"pages": 0, "taille_page": None}
 
 
-# ---------------------------------------------------------------- tri, mémoire et message
+# ---------------------------------------------------------------- enrichissement
 
 def fold(s: str) -> str:
-    s = (s or "").lower()
+    s = (s or "").lower().replace("œ", "oe").replace("’", "'")
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
-def matches(item: dict) -> tuple[bool, list[str]]:
-    blob_obj = fold(" ".join([item.get("objet", ""), item.get("categorie", ""), item.get("texte", "")]))
-    blob_lieu = fold(" ".join([item.get("lieu", ""), item.get("acheteur", ""), item.get("texte", "")]))
-    m = [w for w in CFG["mots_metier"] if fold(w) in blob_obj]
-    v = [w for w in CFG["mots_ville"] if fold(w) in blob_lieu]
-    mots = sorted({fold(w) for w in m})
-    return bool(m and v), mots[:4]
+VILLES = sorted(CFG["villes"], key=len, reverse=True)
 
 
-def days_left(date_limite: str, now: datetime) -> int | None:
-    m = DATE_RE.search(date_limite or "")
+def ville_of(item: dict) -> str:
+    for champ in ("lieu", "acheteur", "texte"):
+        t = fold(item.get(champ, ""))
+        for v in VILLES:
+            if re.search(rf"\b{re.escape(fold(v))}\b", t):
+                return v
+    return "Autre"
+
+
+def categorie_of(item: dict) -> str:
+    c = fold(item.get("categorie") or "")
+    for nom in ("Travaux", "Fournitures", "Services"):
+        if fold(nom)[:6] in c:
+            return nom
+    t = fold(item.get("objet") or "")
+    if re.search(r"\btravaux\b", t):
+        return "Travaux"
+    if re.search(r"fourniture|achat|acquisition|equipement", t):
+        return "Fournitures"
+    if re.search(r"service|prestation|etude|maintenance|assistance|location|formation|gardiennage|nettoyage", t):
+        return "Services"
+    return item.get("categorie") or "Autre"
+
+
+def montant(s) -> float | None:
+    t = re.sub(r"[^\d,\.]", "", str(s or "")).replace(",", ".")
+    if t.count(".") > 1:
+        head, _, tail = t.rpartition(".")
+        t = head.replace(".", "") + "." + tail if len(tail) == 2 else t.replace(".", "")
+    try:
+        v = float(t)
+        return v if v > 0 else None
+    except ValueError:
+        return None
+
+
+def deadline(item: dict) -> datetime | None:
+    m = DATE_RE.search(item.get("date_limite") or "")
     if not m:
         return None
-    d = datetime.strptime(m.group(1), "%d/%m/%Y").replace(tzinfo=MAROC)
-    return (d.date() - now.date()).days
+    return datetime.strptime(m.group(1) + " " + (m.group(2) or "23:59"), "%d/%m/%Y %H:%M").replace(tzinfo=MAROC)
 
 
-def message(new: list[dict], now: datetime) -> str:
-    ville, metier = CFG["ville"], CFG["metier"]
-    if not new:
-        return f"Salam 👋\nMa kayn ta chi marché jdid dyal {metier} f {ville} lyoum.\nGhda n3awdo nchoufou."
-    lines = [f"Salam 👋 {len(new)} marché{'s' if len(new) > 1 else ''} jdid{'a' if len(new) > 1 else ''} dyal {metier} f {ville} lyoum ({now:%d/%m}) :", ""]
-    for i, it in enumerate(new, 1):
-        dl = days_left(it["date_limite"], now)
-        reste = f" (b9at {dl} jours)" if dl is not None and dl >= 0 else ""
-        lines += [f"{i}) {it['objet'][:180]}",
-                  f"   🏛 {it['acheteur'] or '—'}" + (f" · 📍 {it['lieu']}" if it.get("lieu") else ""),
-                  f"   ⏰ Date limite : {it['date_limite'] or 'voir le dossier'}{reste}",
-                  f"   🔗 {it['url']}", ""]
-    lines.append("Bghiti chi wa7ed fihom ? Jawbni hna.")
-    return "\n".join(lines)
+def enrich(it: dict, now: datetime) -> dict:
+    dl = deadline(it)
+    pub = it.get("publie") and DATE_RE.search(it["publie"])
+    return {
+        "id": it["id"], "reference": it.get("reference", ""), "objet": it.get("objet", "")[:500],
+        "acheteur": it.get("acheteur", ""), "lieu": it.get("lieu", ""), "ville": ville_of(it),
+        "categorie": categorie_of(it), "procedure": it.get("procedure", ""),
+        "date_limite": dl.isoformat(timespec="minutes") if dl else None,
+        "publie": datetime.strptime(pub.group(1), "%d/%m/%Y").date().isoformat() if pub else None,
+        "estimation": montant(it.get("estimation")), "caution": montant(it.get("caution")),
+        "url": it.get("url", BASE),
+    }
 
+
+# ---------------------------------------------------------------- profils d'alerte et messages
+
+def profile_match(o: dict, p: dict) -> bool:
+    t = fold(o["objet"] + " " + o["acheteur"])
+    if p.get("mots") and not any(fold(w) in t for w in p["mots"]):
+        return False
+    if p.get("villes") and o["ville"] not in p["villes"]:
+        return False
+    if p.get("categories") and o["categorie"] not in p["categories"]:
+        return False
+    return True
+
+
+def jours(o: dict, now: datetime) -> int | None:
+    if not o.get("date_limite"):
+        return None
+    return (datetime.fromisoformat(o["date_limite"]).date() - now.date()).days
+
+
+def fmt_dl(o: dict) -> str:
+    if not o.get("date_limite"):
+        return "voir le dossier"
+    d = datetime.fromisoformat(o["date_limite"])
+    return d.strftime("%d/%m/%Y à %H:%M")
+
+
+def dh(v) -> str:
+    return f"{v:,.0f} DH".replace(",", " ") if v else ""
+
+
+def profile_message(p: dict, offres: list[dict], new_ids: set, now: datetime) -> tuple[str, int, int]:
+    mine = [o for o in offres if profile_match(o, p) and (jours(o, now) or 0) >= 0]
+    nouveaux = [o for o in mine if o["id"] in new_ids]
+    rappels = sorted([o for o in mine if o["id"] not in new_ids and jours(o, now) in set(p.get("rappels_jours", [7, 3, 1]))],
+                     key=lambda o: o["date_limite"])
+    if not nouveaux and not rappels:
+        return f"Salam 👋 Ma kayn walou jdid lyoum f « {p['nom']} ». Ghda n3awdo nchoufou.", 0, 0
+    L = [f"Salam 👋 Alertes « {p['nom']} » – {now:%d/%m/%Y}", ""]
+    if nouveaux:
+        L += [f"🆕 {len(nouveaux)} offre{'s' if len(nouveaux) > 1 else ''} jdida :", ""]
+        for i, o in enumerate(nouveaux, 1):
+            L += [f"{i}) {o['objet'][:170]}", f"   🏛 {o['acheteur']} · 📍 {o['ville']}"
+                  + (f" · 💰 {dh(o['estimation'])}" if o["estimation"] else ""),
+                  f"   ⏰ Date limite : {fmt_dl(o)} (b9at {jours(o, now)} j)", f"   🔗 {o['url']}", ""]
+    if rappels:
+        L += ["⏳ Rappel – date limite qriba :", ""]
+        for o in rappels:
+            j = jours(o, now)
+            L += [f"• {'Ghda' if j == 1 else f'Mn daba {j} jours'} : {o['objet'][:150]}",
+                  f"   ⏰ {fmt_dl(o)} · 🔗 {o['url']}", ""]
+    L.append("Bghiti chi wa7ed ? Jawbni hna 👇")
+    return "\n".join(L), len(nouveaux), len(rappels)
+
+
+# ---------------------------------------------------------------- main
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true")
     args = ap.parse_args()
+    demo = args.demo or not CFG["source"].get("actif")
     DATA.mkdir(exist_ok=True)
     now = datetime.now(MAROC)
 
+    erreur = None
     try:
-        items, info = fetch_demo() if args.demo else fetch_real()
-        erreur = None
+        raw, info = fetch_demo() if demo else fetch_real()
     except Exception as e:
         log("Collecte impossible :", repr(e))
-        items, info, erreur = [], {"pages": 0, "taille_page": None}, f"{type(e).__name__}: {e}"[:300]
+        raw, info, erreur = [], {"pages": 0}, f"{type(e).__name__}: {e}"[:300]
 
-    store_p = DATA / "alertes.json"
-    store = json.loads(store_p.read_text(encoding="utf-8")) if store_p.exists() else {}
-    known = {a["id"]: a for a in store.get("alertes", [])}
-    if store.get("demo") and not args.demo:
-        known = {}  # première vraie collecte : on oublie les exemples
+    store_p = DATA / "offres.json"
+    old = json.loads(store_p.read_text(encoding="utf-8")) if store_p.exists() else {}
+    known = {} if old.get("demo") != demo else {o["id"]: o for o in old.get("offres", [])}
 
-    new = []
-    for it in items:
-        ok, mots = matches(it)
-        if not ok:
-            continue
-        it["mots"] = mots
-        if it["id"] in known:
-            known[it["id"]].update({k: v for k, v in it.items() if v})
+    new_ids = set()
+    for it in raw:
+        o = enrich(it, now)
+        if o["id"] in known:
+            o["vu_le"] = known[o["id"]]["vu_le"]
         else:
-            it["vu_le"] = now.isoformat(timespec="seconds")
-            known[it["id"]] = it
-            new.append(it)
+            o["vu_le"] = it.get("_vu") or now.isoformat(timespec="seconds")
+            if not demo or datetime.fromisoformat(o["vu_le"]).date() == now.date():
+                new_ids.add(o["id"])
+        known[o["id"]] = o
 
-    limit = (now - timedelta(days=GARDER_JOURS)).isoformat()
-    alertes = sorted((a for a in known.values() if a.get("vu_le", "") >= limit), key=lambda a: a["vu_le"], reverse=True)
-    msg = message(new, now)
-    payload = {
-        "genere_le": now.isoformat(timespec="seconds"), "demo": args.demo, "metier": CFG["metier"], "ville": CFG["ville"],
-        "consultations_lues": len(items), "pages_lues": info["pages"], "nouvelles": [a["id"] for a in new],
-        "erreur": erreur, "message": msg, "alertes": alertes,
-    }
-    store_p.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
-    (DATA / "message.txt").write_text(msg + "\n", encoding="utf-8")
-    log(f"{len(items)} consultations lues, {len(new)} nouvelles alertes {CFG['metier']} / {CFG['ville']}")
+    garde = now - timedelta(days=CFG.get("garder_jours_apres_cloture", 7))
+    offres = [o for o in known.values() if not o["date_limite"] or datetime.fromisoformat(o["date_limite"]) >= garde]
+    if erreur:  # collecte ratée : on garde ce qu'on avait, sans inventer de nouveautés
+        new_ids = set()
+    offres.sort(key=lambda o: o["vu_le"], reverse=True)
+
+    profils = json.loads((ROOT / "profils.json").read_text(encoding="utf-8"))
+    messages = []
+    for p in profils:
+        txt, n_new, n_rap = profile_message(p, offres, new_ids, now)
+        messages.append({"profil": p["nom"], "nouveaux": n_new, "rappels": n_rap, "message": txt})
+
+    payload = {"genere_le": now.isoformat(timespec="seconds"), "demo": demo, "erreur": erreur,
+               "source_note": None if CFG["source"].get("actif") else CFG["source"].get("pourquoi_inactif"),
+               "lues": len(raw), "nouvelles": sorted(new_ids), "offres": offres}
+    store_p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DATA / "messages.json").write_text(json.dumps({"genere_le": payload["genere_le"], "profils": profils, "messages": messages},
+                                                   ensure_ascii=False, indent=1), encoding="utf-8")
+    for old_f in ("alertes.json", "message.txt"):
+        (DATA / old_f).unlink(missing_ok=True)
+    log(f"{len(raw)} lues · {len(offres)} offres publiées · {len(new_ids)} nouvelles · "
+        + " · ".join(f"{m['profil']}: {m['nouveaux']} new / {m['rappels']} rappels" for m in messages))
 
 
 if __name__ == "__main__":

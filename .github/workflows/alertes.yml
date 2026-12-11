@@ -1,9 +1,10 @@
 name: Alertes du matin
 
 on:
-  # Collecte quotidienne en pause : le portail bloque les serveurs (HTTP 433).
-  # schedule:
-  #   - cron: "17 6 * * *"   # 7 h 17, heure du Maroc
+  # Chaque matin. Le portail n'est lu que si config.json › source.actif vaut true
+  # (en pause : il bloque les serveurs, HTTP 433) ; sinon le site tourne avec des exemples.
+  schedule:
+    - cron: "17 6 * * *"   # 7 h 17, heure du Maroc
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,7 +32,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Collecte et tri
-        run: python alertes.py --demo   # exemples tant que l'accès au portail n'est pas autorisé
+        run: python alertes.py
       - name: Enregistrer les données
         run: |
           git config user.name "alertes-bot"
@@ -42,8 +43,8 @@ jobs:
       - name: Préparer le site
         run: |
           mkdir -p _site/data
-          cp index.html _site/
-          cp data/alertes.json data/message.txt _site/data/
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
+          cp data/offres.json data/messages.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
