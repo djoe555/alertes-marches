@@ -1,5 +1,5 @@
 {
-  "name": "Alertes marchés publics",
+  "name": "Alertes Marchés",
   "short_name": "Marchés",
   "description": "Tous les appels d'offres publics du Maroc, filtrés, avec alertes WhatsApp et rappels de date limite.",
   "lang": "fr",
@@ -7,12 +7,28 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fbfaf7",
-  "theme_color": "#0b5d36",
-  "categories": ["business", "productivity"],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

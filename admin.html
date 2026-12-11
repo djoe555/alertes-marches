@@ -54,6 +54,9 @@ code{background:var(--soft);padding:1px 5px}
 <li>Le client reçoit son premier envoi le lendemain matin à 7 h 17. Pour désactiver : supprime sa ligne, ou mets une date de fin.</li>
 </ol>
 
+<h2>Messages du jour (profils de profils.json)</h2>
+<div id="msgs"><p>Chargement…</p></div>
+
 <h2>Ma liste (sur ce téléphone uniquement)</h2>
 <pre id="liste">—</pre><button class="btn" id="copyall">Copier toute la liste</button> <button class="btn" id="clear">Vider</button>
 </div>
@@ -81,6 +84,7 @@ $("gen").onclick=()=>{$("gerr").textContent="";const canal=$("canal").value;let 
 $("copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("out").textContent).then(()=>$("copy").textContent="Copié ✓");
 $("copyall").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(L.join("\n")).then(()=>$("copyall").textContent="Copié ✓");
 $("clear").onclick=e=>{if(e.target.dataset.ok){L=[];saveL();e.target.textContent="Vider";delete e.target.dataset.ok}else{e.target.dataset.ok=1;e.target.textContent="Confirmer"}};
+fetch("data/messages.json",{cache:"no-cache"}).then(r=>r.json()).then(m=>{$("msgs").innerHTML=m.messages.map(x=>`<div style="border:1px solid var(--line);background:var(--card);padding:12px;margin-top:10px"><b>${x.profil.replace(/</g,"&lt;")}</b> · ${x.nouveaux} nouvelle(s) · ${x.rappels} rappel(s)<pre>${x.message.replace(/</g,"&lt;")}</pre><a class="btn" style="background:#1fa855;color:#fff;border-color:#1fa855" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x.message)}">Envoyer sur WhatsApp</a></div>`).join("")}).catch(()=>$("msgs").innerHTML="<p>Pas encore de messages.</p>");
 const d=new Date();d.setMonth(d.getMonth()+1);$("fin").value=d.toISOString().slice(0,10);saveL();
 }
 </script>
