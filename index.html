@@ -65,6 +65,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
 .chip{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.srow2{display:flex;gap:8px;margin-top:8px}.chip.ia[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}.chip.bell{margin-left:auto;font-weight:700;border-color:var(--ink)}
+.why{font-size:12.5px;color:var(--green);margin-top:5px}
+.sim{list-style:none;margin:8px 0 0;padding:0}.sim li{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}.sim li span{display:block;font-size:12.5px;color:var(--muted)}
+.nf{display:grid;gap:10px;margin-top:12px}.nf label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}.nf input,.nf select{min-height:46px;border:1px solid var(--line);background:var(--card);padding:0 10px;border-radius:0;color:var(--ink);width:100%}
 .chip.u[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .adv label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
@@ -81,7 +85,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 </style>
 <section id="p-offres">
 <div class="filters"><div class="wrap">
- <div class="srow"><input class="q" id="q" type="search" placeholder="Mots : peinture, informatique, école…" aria-label="Rechercher par mots"><button class="fbtn" id="tgl" aria-expanded="false" aria-controls="adv">Filtres<b id="nf" hidden></b></button></div>
+ <div class="srow"><input class="q" id="q" type="search" placeholder="Décris ce que tu cherches : rénovation d'écoles, ordinateurs…" aria-label="Rechercher"><button class="fbtn" id="tgl" aria-expanded="false" aria-controls="adv">Filtres<b id="nf" hidden></b></button></div>
+ <div class="srow2"><button class="chip ia" id="ia" aria-pressed="true" title="Recherche par le sens">🧠 Recherche IA</button><button class="chip bell" id="save2">🔔 Créer une alerte</button></div>
  <div class="chips" id="cats"></div>
  <div class="adv" id="adv" hidden>
   <label class="w">Ville<select id="ville"></select></label>
@@ -95,7 +100,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   <div class="acts2"><button class="btn p" id="save">🔔 Créer une alerte</button><button class="btn" id="share">Partager la recherche</button><button class="btn ghost" id="reset">Tout effacer</button></div>
  </div>
 </div></div>
-<div class="wrap"><div class="count"><span id="cnt"></span><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="dl">Date limite proche</option><option value="m-">Montant décroissant</option><option value="m+">Montant croissant</option></select></div>
+<div class="wrap"><div class="count"><span id="cnt"></span><select id="sort" aria-label="Trier"><option value="pert">Pertinence</option><option value="new">Plus récentes</option><option value="dl">Date limite proche</option><option value="m-">Montant décroissant</option><option value="m+">Montant croissant</option></select></div>
 <ol class="list" id="list"></ol><div style="text-align:center;margin:8px 0 26px"><button class="btn" id="more" hidden>Voir plus</button></div></div>
 </section>
 
@@ -144,16 +149,32 @@ const days=o=>{if(!o.date_limite)return null;const d=new Date(o.date_limite);d.s
 const fdl=o=>o.date_limite?new Date(o.date_limite).toLocaleString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
 const ago=d=>d?Math.round((today()-new Date(d+"T00:00"))/864e5):null;
 const CATS=["Travaux","Fournitures","Services"];
-const DEF={q:"",cat:"",ville:"",delai:"",pub:"",proc:"",ach:"",mmin:"",mmax:"",clos:false,sort:"new"};
-let D=null,M=null,F={...DEF},shown=30,openId=null;
+const DEF={q:"",ia:true,cat:"",ville:"",delai:"",pub:"",proc:"",ach:"",mmin:"",mmax:"",clos:false,sort:"new"};
+let D=null,M=null,S=null,F={...DEF},shown=30,openId=null;
+// ---------- recherche IA : voisins de sens calculés chaque matin par un modèle multilingue
+const STOP=new Set("avec dans des du en et la le les leur un une par pour sur pas plus qui que ses son sont lot lots objet marche marches relatif relative cadre profit compte tous toute toutes the and for".split(" "));
+const stem=t=>t.length>4?t.replace(/(s|x)$/,""):t;
+const toks=s=>(fold(s).match(/[a-z0-9\u0600-\u06ff]+/g)||[]).filter(t=>t.length>=3&&!STOP.has(t)&&!/^\d+$/.test(t));
+let VOC=[];
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+const EXP={};
+function expand(t){if(EXP[t])return EXP[t];const m=new Map([[stem(t),1]]);const add=(w,s)=>{const k=stem(w);if((m.get(k)||0)<s)m.set(k,s)};
+ const M2=S&&S.mots||{};let base=M2[t]?[t]:VOC.filter(w=>w!==t&&((t.length>=4&&w.startsWith(t))||(w.length>=4&&t.startsWith(w))||(t.length>=5&&lev1(t,w)))).slice(0,4);
+ base.forEach(w=>{if(w!==t)add(w,.9);(M2[w]||[]).forEach(([n,s])=>add(n,w===t?s:s*.9))});
+ for(const part of t.split(" "))if(part!==t)add(part,.8);
+ return EXP[t]=[...m.entries()]}
+function sem(o,q){const qt=[...new Set(toks(q))];if(!qt.length)return{score:1,n:1,why:[]};let score=0,n=0;const why=new Set();
+ for(const t of qt){let best=0,bw="";for(const[w,s]of expand(t)){if(o._t.has(w)){const v=s*((S&&S.idf&&S.idf[w])||1.5);if(v>best){best=v;bw=w}}}
+  if(best>0){score+=best;n++;if(stem(t)!==bw)why.add(bw)}}
+ return{score,n,need:qt.length,why:[...why]}}
 let ALERTS=[];try{ALERTS=JSON.parse(localStorage.getItem("am-alertes")||"[]")}catch(e){}
 const saveA=()=>{try{localStorage.setItem("am-alertes",JSON.stringify(ALERTS))}catch(e){}};
 const isNew=o=>D.nouvelles.includes(o.id);
 
 // ---------- filtres <-> URL
-function toHash(f){const p=new URLSearchParams();for(const[k,v]of Object.entries(f))if(v!==DEF[k]&&v!=="")p.set(k,v===true?"1":v);return p.toString()}
-function fromHash(){const p=new URLSearchParams(location.hash.slice(1));const f={...DEF};for(const k of Object.keys(DEF))if(p.has(k))f[k]=k==="clos"?p.get(k)==="1":p.get(k);return f}
-function writeUI(){$("q").value=F.q;for(const k of["ville","delai","pub","proc","sort"])$(k).value=F[k];$("ach").value=F.ach;$("mmin").value=F.mmin;$("mmax").value=F.mmax;$("clos").checked=F.clos;cats()}
+function toHash(f){const p=new URLSearchParams();for(const[k,v]of Object.entries(f))if(v!==DEF[k]&&v!=="")p.set(k,v===true?"1":v===false?"0":v);return p.toString()}
+function fromHash(){const p=new URLSearchParams(location.hash.slice(1));const f={...DEF};for(const k of Object.keys(DEF))if(p.has(k))f[k]=k==="clos"||k==="ia"?p.get(k)==="1":p.get(k);return f}
+function writeUI(){$("q").value=F.q;for(const k of["ville","delai","pub","proc","sort"])$(k).value=F[k];$("ach").value=F.ach;$("mmin").value=F.mmin;$("mmax").value=F.mmax;$("clos").checked=F.clos;$("ia").setAttribute("aria-pressed",String(F.ia!==false&&F.ia!=="0"));cats()}
 function readUI(){F={...F,q:$("q").value.trim(),ville:$("ville").value,delai:$("delai").value,pub:$("pub").value,proc:$("proc").value,ach:$("ach").value.trim(),mmin:$("mmin").value.trim(),mmax:$("mmax").value.trim(),clos:$("clos").checked,sort:$("sort").value}}
 
 function match(o,f){
@@ -162,14 +183,14 @@ function match(o,f){
  if(f.cat&&o.categorie!==f.cat)return false;
  if(f.ville&&o.ville!==f.ville)return false;
  if(f.proc&&o.procedure!==f.proc)return false;
- if(f.q){const t=fold(o.objet+" "+o.acheteur+" "+o.reference+" "+o.lieu);if(!fold(f.q).split(/[\s,]+/).filter(Boolean).every(w=>t.includes(w)))return false}
+ if(f.q){if(f.ia!==false&&f.ia!=="0"){const r=sem(o,f.q);o._s=r;if(!r.n||r.n<(r.need<=3?1:Math.ceil(r.need/3)))return false}else{o._s=null;const t=fold(o.objet+" "+o.acheteur+" "+o.reference+" "+o.lieu);if(!fold(f.q).split(/[\s,]+/).filter(Boolean).every(w=>t.includes(w)))return false}}else o._s=null
  if(f.ach&&!fold(o.acheteur).includes(fold(f.ach)))return false;
  if(f.delai){if(j==null)return false;if(f.delai==="31+"){if(j<=30)return false}else if(j>+f.delai)return false}
  if(f.pub!==""){const a=ago(o.publie||o.vu_le.slice(0,10));if(a==null||a>+f.pub)return false}
  const mn=num(f.mmin),mx=num(f.mmax);
  if(mn&&!(o.estimation>=mn))return false;if(mx&&!(o.estimation&&o.estimation<=mx))return false;
  return true}
-function sorted(r){const s=F.sort,big=9e15;return r.sort(s==="dl"?(a,b)=>(a.date_limite||"9").localeCompare(b.date_limite||"9"):s==="m-"?(a,b)=>(b.estimation||0)-(a.estimation||0):s==="m+"?(a,b)=>(a.estimation||big)-(b.estimation||big):(a,b)=>(b.publie||b.vu_le).localeCompare(a.publie||a.vu_le))}
+function sorted(r){const s=F.sort==="pert"&&!F.q?"new":F.sort,big=9e15;return r.sort(s==="pert"?(a,b)=>((b._s&&b._s.score)||0)-((a._s&&a._s.score)||0)||(b.publie||b.vu_le).localeCompare(a.publie||a.vu_le):s==="dl"?(a,b)=>(a.date_limite||"9").localeCompare(b.date_limite||"9"):s==="m-"?(a,b)=>(b.estimation||0)-(a.estimation||0):s==="m+"?(a,b)=>(a.estimation||big)-(b.estimation||big):(a,b)=>(b.publie||b.vu_le).localeCompare(a.publie||a.vu_le))}
 function nActive(){return["ville","delai","pub","proc","ach","mmin","mmax"].filter(k=>F[k]).length+(F.clos?1:0)}
 
 // ---------- rendu
@@ -179,7 +200,7 @@ function cats(){const open=D.offres.filter(o=>(days(o)??0)>=0);
 function card(o){const j=days(o);
  return `<li class="it" data-id="${esc(o.id)}" tabindex="0" role="button">
  ${isNew(o)?'<span class="badge new">NOUVEAU</span>':""}${j!=null&&j<0?'<span class="badge closed">CLÔTURÉ</span>':j!=null&&j<=3?`<span class="badge urg">${j===0?"AUJOURD'HUI":"J-"+j}</span>`:""}
- <h3>${esc(o.objet)}</h3><div class="meta">${esc(o.acheteur)} · 📍 ${esc(o.ville)}</div>
+ <h3>${esc(o.objet)}</h3><div class="meta">${esc(o.acheteur)} · 📍 ${esc(o.ville)}</div>${o._s&&o._s.why.length?`<div class="why">🧠 trouvé par le sens : ${o._s.why.slice(0,4).map(esc).join(", ")}</div>`:""}
  <div class="row"><span>${esc(o.categorie)}${o.estimation?` · <b class="num">${dh(o.estimation)}</b>`:""}</span><span>Limite <b class="num ${j!=null&&j<=3&&j>=0?"urg":""}">${o.date_limite?new Date(o.date_limite).toLocaleDateString("fr-FR"):"—"}</b>${j!=null&&j>=0?` <span class="muted">(${j} j)</span>`:""}</span></div></li>`}
 function list(){
  const r=sorted(D.offres.filter(o=>match(o,F)));
@@ -206,10 +227,12 @@ function sheet(id){const o=D.offres.find(x=>x.id===id);if(!o)return;openId=id;co
  <tr><td>Date limite</td><td><b>${esc(fdl(o))}</b>${j!=null?`<br><span class="${j<=3&&j>=0?"urg":"meta"}">${j<0?"clôturé":j===0?"aujourd'hui":"dans "+j+" jour"+(j>1?"s":"")}</span>`:""}</td></tr>
  ${o.estimation?`<tr><td>Estimation</td><td class="num">${dh(o.estimation)}</td></tr>`:""}${o.caution?`<tr><td>Caution provisoire</td><td class="num">${dh(o.caution)}</td></tr>`:""}
  <tr><td>Publiée le</td><td>${o.publie?new Date(o.publie).toLocaleDateString("fr-FR"):"—"}</td></tr></tbody></table>
+ ${(o.similaires||[]).length?`<h3 style="font-size:15px;margin-top:18px">🧠 Offres similaires</h3><ul class="sim">${o.similaires.map(id=>D.offres.find(x=>x.id===id)).filter(Boolean).map(s=>`<li data-sim="${esc(s.id)}">${esc(s.objet)}<span>${esc(s.acheteur)} · ${esc(s.ville)}${s.date_limite?" · limite "+new Date(s.date_limite).toLocaleDateString("fr-FR"):""}</span></li>`).join("")}</ul>`:""}
  <div class="acts2"><a class="btn p full" href="${esc(o.url)}" target="_blank" rel="noopener">Voir le dossier officiel</a>
  <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(one(o))}" target="_blank" rel="noopener">WhatsApp</a>
  ${o.date_limite?`<button class="btn" id="cal">📅 Calendrier</button>`:"<span></span>"}</div>`;
- $("sheet").hidden=$("scrim").hidden=false;document.body.style.overflow="hidden";$("x").focus();$("x").onclick=close;
+ $("sheet").hidden=$("scrim").hidden=false;document.body.style.overflow="hidden";$("sheet").scrollTop=0;$("x").focus();$("x").onclick=close;
+ $("sheet").querySelectorAll("[data-sim]").forEach(li=>li.onclick=()=>sheet(li.dataset.sim));
  if($("cal"))$("cal").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics(o)],{type:"text/calendar"}));a.download="date-limite.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}
 function close(){$("sheet").hidden=$("scrim").hidden=true;document.body.style.overflow="";const c=openId&&document.querySelector(`[data-id="${CSS.escape(openId)}"]`);openId=null;if(c)c.focus()}
 
@@ -224,9 +247,20 @@ function alertMsg(a){const r=D.offres.filter(o=>match(o,{...a.f,clos:false}));co
 function badge(){const n=ALERTS.reduce((s,a)=>s+alertMsg(a).nouv.length,0);$("nalert").hidden=!n;$("nalert").textContent=n}
 function alertes(){
  $("p-alertes").innerHTML=`<p class="lead">Une alerte garde tes filtres. Chaque jour, elle te montre les <b>nouvelles offres</b> et les <b>rappels de date limite</b> (J-7, J-3, J-1), prêts à envoyer sur WhatsApp à ton client.</p>`+
+ `<div class="box"><h3>➕ Nouvelle alerte</h3><div class="nf">
+ <label>Nom (ton client, ton métier…)<input id="na_nom" placeholder="Ex. : Entreprise Benali – BTP"></label>
+ <label>Décris ce que tu cherches (l'IA comprend le sens)<input id="na_q" placeholder="Ex. : rénovation d'écoles, peinture, étanchéité"></label>
+ <label>Ville<select id="na_ville">${$("ville").innerHTML}</select></label>
+ <label>Catégorie<select id="na_cat"><option value="">Toutes</option>${CATS.map(c=>`<option>${c}</option>`).join("")}</select></label>
+ <label>Montant minimum (DH)<input id="na_min" inputmode="numeric" placeholder="0"></label>
+ <button class="btn p" id="na_ok">🔔 Créer l'alerte</button></div></div>`+
  (ALERTS.length?ALERTS.map((a,i)=>{const m=alertMsg(a);return `<div class="box"><h3>${esc(a.nom)}</h3><p>${m.r.length} offre${m.r.length>1?"s":""} ouverte${m.r.length>1?"s":""} · <b class="new">${m.nouv.length} nouvelle${m.nouv.length>1?"s":""}</b> · <b class="urg">${m.rap.length} rappel${m.rap.length>1?"s":""}</b></p>
  <pre>${esc(m.txt)}</pre><div class="acts2"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m.txt)}" target="_blank" rel="noopener" data-sent="${i}">Envoyer sur WhatsApp</a><button class="btn" data-open="${i}">Voir les offres</button><button class="btn ghost" data-lu="${i}">Marquer comme lu</button><button class="btn ghost" data-del="${i}">Supprimer</button></div></div>`}).join("")
  :`<div class="box"><h3>Aucune alerte</h3><p>Va dans « Offres », choisis tes filtres (mots, ville, catégorie…), puis touche « 🔔 Créer une alerte ».</p></div>`);badge()}
+function newAlert(){const q=$("na_q").value.trim(),ville=$("na_ville").value,cat=$("na_cat").value,mmin=$("na_min").value.trim();
+ const nom=$("na_nom").value.trim()||[q,cat,ville].filter(Boolean).join(" · ")||"Mon alerte";
+ if(!q&&!ville&&!cat){$("na_q").focus();$("na_q").placeholder="Écris au moins ce que tu cherches";return}
+ ALERTS.unshift({nom,f:{...DEF,q,ville,cat,mmin},vus:[],cree:new Date().toISOString()});saveA();alertes()}
 function markRead(i){const a=ALERTS[i];a.vus=D.offres.filter(o=>match(o,{...a.f,clos:false})).map(o=>o.id);saveA();alertes()}
 
 // ---------- messages préparés chaque matin (profils.json)
@@ -238,9 +272,11 @@ function messages(){
 // ---------- événements
 function tab(t){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===t)));for(const p of["offres","alertes","messages"])$("p-"+p).hidden=p!==t;if(t==="alertes")alertes();if(t==="messages")messages();window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.t));
-let deb;$("q").oninput=()=>{clearTimeout(deb);deb=setTimeout(apply,200)};
+let deb;$("q").oninput=()=>{clearTimeout(deb);deb=setTimeout(()=>{if($("q").value.trim()&&$("sort").value==="new")$("sort").value="pert";if(!$("q").value.trim()&&$("sort").value==="pert")$("sort").value="new";apply()},250)};
 for(const k of["ville","delai","pub","proc","sort","clos"])$(k).onchange=apply;
 for(const k of["ach","mmin","mmax"])$(k).oninput=()=>{clearTimeout(deb);deb=setTimeout(apply,300)};
+$("ia").onclick=()=>{F.ia=!(F.ia!==false&&F.ia!=="0");writeUI();apply()};
+$("save2").onclick=()=>$("save").click();
 $("tgl").onclick=()=>{const o=$("adv").hidden;$("adv").hidden=!o;$("tgl").setAttribute("aria-expanded",String(o))};
 $("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.u)F.delai=F.delai==="3"?"":"3";else if(b.dataset.n)F.pub=F.pub==="0"?"":"0";else F.cat=b.dataset.c;writeUI();apply()};
 $("reset").onclick=()=>{F={...DEF};writeUI();apply()};
@@ -251,7 +287,7 @@ $("scrim").onclick=close;document.addEventListener("keydown",e=>{if(e.key==="Esc
 $("share").onclick=()=>{readUI();const u=location.origin+location.pathname+"#"+toHash(F);const b=$("share");(navigator.share?navigator.share({title:"Appels d'offres",url:u}):navigator.clipboard?navigator.clipboard.writeText(u).then(()=>b.textContent="Lien copié ✓"):Promise.reject()).catch(()=>{})};
 $("save").onclick=()=>{readUI();const parts=[F.q,F.cat,F.ville].filter(Boolean);const nom=(prompt("Nom de l'alerte (ex. : client, métier, ville)",parts.join(" · ")||"Mon alerte")||"").trim();if(!nom)return;
  ALERTS.unshift({nom,f:{...F},vus:[],cree:new Date().toISOString()});saveA();tab("alertes")};
-$("p-alertes").onclick=e=>{const b=e.target.closest("[data-open],[data-del],[data-lu],[data-sent]");if(!b)return;
+$("p-alertes").onclick=e=>{if(e.target.id==="na_ok")return newAlert();const b=e.target.closest("[data-open],[data-del],[data-lu],[data-sent]");if(!b)return;
  if(b.dataset.open!=null){F={...DEF,...ALERTS[+b.dataset.open].f};writeUI();tab("offres");apply()}
  else if(b.dataset.del!=null){if(b.dataset.ok){ALERTS.splice(+b.dataset.del,1);saveA();alertes()}else{b.dataset.ok=1;b.textContent="Confirmer"}}
  else if(b.dataset.lu!=null)markRead(+b.dataset.lu);
@@ -268,8 +304,11 @@ if(!standalone&&!dismissed&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("in
 $("instb").onclick=()=>{if(deferred){deferred.prompt();deferred=null}$("inst").hidden=true};
 $("instx").onclick=()=>{$("inst").hidden=true;try{localStorage.setItem("am-inst","1")}catch(e){}};
 
-Promise.all([fetch("data/offres.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("data/messages.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,m])=>{
- D=d;M=m;
+Promise.all([fetch("data/offres.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("data/messages.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null),fetch("data/semantique.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,m,s])=>{
+ D=d;M=m;S=s;
+ D.offres.forEach(o=>o._t=new Set(toks(o.objet+" "+o.acheteur+" "+o.ville+" "+o.categorie+" "+o.lieu).map(stem)));
+ VOC=[...new Set([...(S?Object.keys(S.mots):[]),...(S&&S.idf?Object.keys(S.idf):[]),...D.offres.flatMap(o=>toks(o.objet+" "+o.acheteur))])];
+ $("ia").title=S&&S.mode==="ia"?"Recherche par le sens (modèle IA multilingue)":"Recherche tolérante (fautes, pluriels, mots proches)";
  $("upd").textContent=`Mis à jour le ${new Date(d.genere_le).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}`;
  if(d.demo){$("demo").hidden=false;$("demot").textContent="Exemples fictifs pour tester l'appli. "+(d.source_note||"")}
  if(d.erreur){$("err").hidden=false;$("errt").textContent="La collecte de ce matin a échoué. Les offres déjà connues restent affichées."}

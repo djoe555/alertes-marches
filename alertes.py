@@ -339,7 +339,9 @@ def enrich(it: dict, now: datetime) -> dict:
 
 def profile_match(o: dict, p: dict) -> bool:
     t = fold(o["objet"] + " " + o["acheteur"])
-    if p.get("mots") and not any(fold(w) in t for w in p["mots"]):
+    mot = not p.get("mots") or any(fold(w) in t for w in p["mots"])
+    sens = "_scores" in p and p["_scores"].get(o["id"], 0) >= p.get("seuil_ia", 0.45)
+    if not (mot or sens):  # retenue si un mot-clé est présent OU si le sens est proche (IA)
         return False
     if p.get("villes") and o["ville"] not in p["villes"]:
         return False
@@ -428,6 +430,13 @@ def main() -> None:
     offres.sort(key=lambda o: o["vu_le"], reverse=True)
 
     profils = json.loads((ROOT / "profils.json").read_text(encoding="utf-8"))
+    sem_mode = None
+    try:
+        import semantique
+        lexique = json.loads((ROOT / "lexique.json").read_text(encoding="utf-8"))
+        sem_mode = semantique.build(offres, profils, lexique, DATA)["mode"]
+    except Exception as e:
+        log("Recherche IA indisponible :", repr(e))
     messages = []
     for p in profils:
         txt, n_new, n_rap = profile_message(p, offres, new_ids, now)
@@ -435,9 +444,10 @@ def main() -> None:
 
     payload = {"genere_le": now.isoformat(timespec="seconds"), "demo": demo, "erreur": erreur,
                "source_note": None if CFG["source"].get("actif") else CFG["source"].get("pourquoi_inactif"),
-               "lues": len(raw), "nouvelles": sorted(new_ids), "offres": offres}
+               "lues": len(raw), "nouvelles": sorted(new_ids), "recherche": sem_mode, "offres": offres}
     store_p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (DATA / "messages.json").write_text(json.dumps({"genere_le": payload["genere_le"], "profils": profils, "messages": messages},
+    profils_pub = [{k: v for k, v in p.items() if not k.startswith("_")} for p in profils]
+    (DATA / "messages.json").write_text(json.dumps({"genere_le": payload["genere_le"], "profils": profils_pub, "messages": messages},
                                                    ensure_ascii=False, indent=1), encoding="utf-8")
     for old_f in ("alertes.json", "message.txt"):
         (DATA / old_f).unlink(missing_ok=True)

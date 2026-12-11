@@ -30,8 +30,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache@v4   # modèle IA (≈ 230 Mo) gardé d'un jour à l'autre
+        with:
+          path: .cache/fastembed
+          key: fastembed-paraphrase-multilingual-MiniLM-L12-v2
       - run: pip install -r requirements.txt
-      - name: Collecte et tri
+      - name: Collecte, tri et recherche IA
+        env:
+          FASTEMBED_CACHE_PATH: .cache/fastembed
         run: python alertes.py
       - name: Enregistrer les données
         run: |
@@ -44,7 +50,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
-          cp data/offres.json data/messages.json _site/data/
+          cp data/offres.json data/messages.json data/semantique.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
