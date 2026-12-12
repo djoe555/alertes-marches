@@ -308,11 +308,13 @@ function near(w){const pw=phon(w),tw=tri(pw),out=[];
  return out.sort((a,b)=>b[1]-a[1]).slice(0,5)}
 function expand(w){if(EXP[w])return EXP[w];const m=new Map([[stem(w),1],["~"+phon(w),1]]);const add=(x,s)=>{const k=stem(x);if((m.get(k)||0)<s)m.set(k,s)};const M2=(S&&S.mots)||{};
  const base=M2[w]?[[w,1],...near(w).filter(([,s])=>s>=.9)]:near(w);
- base.forEach(([v,bs])=>{if(v!==w)add(v,bs);(M2[v]||[]).forEach(([n,s])=>{add(n,s*bs);n.split(" ").forEach(p=>p.length>3&&add(p,s*bs*.85))})});
+ base.forEach(([v,bs])=>{if(v!==w)add(v,bs);(M2[v]||[]).forEach(([n,s])=>{const z=Math.min(.85,s*bs);add(n,z);n.split(" ").forEach(p=>p.length>3&&add(p,z*.85))})});
  return EXP[w]=[...m.entries()]}
-function sem(o,q){const qt=[...new Set(toks(q))];if(!qt.length)return{score:1,n:1,need:1,why:[]};let score=0,n=0;const why=new Set();
- for(const w of qt){let best=0,bw="";for(const[x,s]of expand(w)){const hit=x[0]==="~"?o._p.has(x.slice(1)):o._t.has(x);if(hit){const v=s*((S&&S.idf&&S.idf[x])||1.5);if(v>best){best=v;bw=x[0]==="~"?"":x}}}if(best>0){score+=best;n++;if(bw&&stem(w)!==bw)why.add(bw)}}
- return{score,n,need:qt.length,why:[...why]}}
+function sem(o,q){const qt=[...new Set(toks(q))];if(!qt.length)return{score:1,n:1,nd:1,need:1,why:[]};let score=0,n=0,nd=0;const why=new Set();
+ for(const w of qt){let best=0,bw="",direct=false;for(const[x,s]of expand(w)){const hit=x[0]==="~"?o._p.has(x.slice(1)):o._t.has(x);if(!hit)continue;
+   const dir=s>=.88,v=s*(dir?1:.55)*((S&&S.idf&&S.idf[x])||1.5);if(v>best){best=v;bw=x[0]==="~"?"":x;direct=dir}}
+  if(best>0){score+=best;n++;if(direct)nd++;if(bw&&stem(w)!==bw)why.add(bw)}}
+ return{score,n,nd,need:qt.length,why:[...why]}}
 
 // ================================================================ recherche vectorielle (type RAG) : la requête devient un vecteur,
 // chaque offre a son vecteur (calculé chaque matin par le modèle IA) ; on classe tout par proximité de sens.
@@ -332,7 +334,9 @@ function qscores(q){if(QC.has(q))return QC.get(q);const qv=qvec(q);const res=new
  const lex=D.offres.map(o=>sem(o,q)),lmax=Math.max(1e-9,...lex.map(r=>r.n?r.score:0));
  const dn=D.offres.map(o=>qv?Math.max(0,dense(qv,o.id)):0),dmax=Math.max(0,...dn);
  let kept=0;D.offres.forEach((o,i)=>{const r=lex[i],l=r.n?r.score/lmax:0,d=dn[i];
-  const h=qv?.6*d+.4*l:l;const keep=(r.n>=(r.need<=3?1:Math.ceil(r.need/3)))||(qv&&d>=Math.max(.42,dmax*.82));if(keep)kept++;
+  const full=r.nd>=r.need,dirOk=r.nd>=Math.max(1,Math.ceil(r.need/2));
+  const h=(qv?.45*d+.55*l:l)+(full?.2:0)+(dirOk?.1:0);
+  const keep=(dirOk&&(full||d>=.4||!qv))||(r.n>=r.need&&qv&&d>=.5)||(qv&&d>=Math.max(.6,dmax*.92));if(keep)kept++;
   res.set(o.id,{keep,score:h,pct:Math.min(99,Math.round(100*(qv?Math.max(d,l*.9):l))),why:r.why,n:r.n})});
  res.closest=false;if(!kept){[...res.entries()].sort((a,b)=>b[1].score-a[1].score).slice(0,10).forEach(([,v])=>{if(v.score>0)v.keep=true});res.closest=true}
  QC.set(q,res);return res}

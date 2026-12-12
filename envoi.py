@@ -52,6 +52,21 @@ def fold(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
+def phon(w: str) -> str:
+    """Prononciation simplifiée (français) : informatique = informatik, peintur = peinture."""
+    w = fold(w)
+    if re.search(r"[\u0600-\u06ff]", w):
+        return w
+    for a, b in [(r"que$", "k"), (r"qu", "k"), (r"ck", "k"), (r"c(?=[aouklrt]|$)", "k"), (r"c(?=[eiy])", "s"), (r"ph", "f"), (r"th", "t"),
+                 (r"gu(?=[ei])", "g"), (r"eaux?|aux?", "o"), (r"ai|ei", "e"), (r"y", "i"), (r"(?<!c)h", ""), (r"z", "s"), (r"(.)\1+", r"\1"), (r"(es|e|s|x|t|d)$", "")]:
+        w = re.sub(a, b, w)
+    return w
+
+
+def mots(s: str) -> list[str]:
+    return [t for t in re.findall(r"[a-z0-9\u0600-\u06ff]+", fold(s)) if len(t) >= 3]
+
+
 def mask(contact: str) -> str:
     c = contact.split(":", 1)[-1]
     return (c[:2] + "•••" + c[-4:]) if len(c) > 6 else "•••"
@@ -136,8 +151,9 @@ def correspond(o: dict, f: dict, now: datetime, sem: dict[str, float] | None, se
     q = f.get("q", "").strip()
     if q:
         texte = fold(o["objet"] + " " + o["acheteur"] + " " + o.get("reference", ""))
-        mots = [w for w in re.split(r"[\s,]+", fold(q)) if w]
-        exact = all(w in texte for w in mots)
+        requete = mots(q)
+        sons = {phon(t) for t in mots(texte)}
+        exact = all(w in texte or phon(w) in sons for w in requete)
         ia = f.get("ia", "1") != "0"
         if not exact and not (ia and sem is not None and sem.get(o["id"], 0) >= seuil):
             return False
