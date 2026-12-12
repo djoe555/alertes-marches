@@ -265,12 +265,19 @@ def fetch_real() -> tuple[list[dict], dict]:
             except Exception as e:  # on garde la première page telle quelle
                 log("Taille de page non modifiée :", e)
 
+    now = datetime.now(MAROC).replace(tzinfo=None)
+
+    def toutes_closes(lot):  # la liste est triée par date limite décroissante
+        dls = [datetime.strptime(i["date_limite"], "%d/%m/%Y %H:%M") for i in lot if i.get("date_limite")]
+        return bool(dls) and max(dls) < now
+
     items = parse_results(html)
-    info["pages"] = 1
+    info["pages"], info["complet"] = 1, False
     log(f"page 1 : {len(items)} consultations")
     while info["pages"] < CFG["source"].get("pages_max", 60):
         tgt = next_target(soup)
         if not tgt:
+            info["complet"] = True
             break
         time.sleep(pause)
         try:
@@ -283,8 +290,12 @@ def fetch_real() -> tuple[list[dict], dict]:
         info["pages"] += 1
         log(f"page {info['pages']} : {len(new)} nouvelles consultations")
         if not new:
+            info["complet"] = True
             break
         items += new
+        if toutes_closes(new):  # on a dépassé les offres encore ouvertes
+            info["complet"] = True
+            break
     return items, info
 
 
@@ -507,10 +518,16 @@ def main() -> None:
                 new_ids.add(o["id"])
         known[o["id"]] = o
 
-    garde = now - timedelta(days=CFG.get("garder_jours_apres_cloture", 7))
-    offres = [o for o in known.values() if not o["date_limite"] or datetime.fromisoformat(o["date_limite"]) >= garde]
+    garde = now - timedelta(days=CFG.get("garder_jours_apres_cloture", 0))
+    vus_ce_tour = {it["id"] for it in raw} if (not demo and info.get("complet") and not erreur) else None
+    offres = [o for o in known.values()
+              if (not o["date_limite"] or datetime.fromisoformat(o["date_limite"]) >= garde)  # échéance passée : supprimée
+              and (vus_ce_tour is None or o["id"] in vus_ce_tour)]                          # retirée du portail : supprimée
+    supprimees = len(known) - len(offres)
     if erreur:  # collecte ratée : on garde ce qu'on avait, sans inventer de nouveautés
         new_ids = set()
+    # « nouvelles » = apparues aujourd'hui (plusieurs passages par jour)
+    new_ids |= {o["id"] for o in offres if datetime.fromisoformat(o["vu_le"]).date() == now.date()} if not demo else set()
     offres.sort(key=lambda o: o["vu_le"], reverse=True)
 
     profils = json.loads((ROOT / "profils.json").read_text(encoding="utf-8"))
@@ -541,6 +558,7 @@ def main() -> None:
         log("Envoi Premium impossible :", repr(e))
     for old_f in ("alertes.json", "message.txt"):
         (DATA / old_f).unlink(missing_ok=True)
+    log(f"{supprimees} offre(s) supprimée(s) (échéance passée ou retirée du portail)")
     log(f"{len(raw)} lues · {len(offres)} offres publiées · {len(new_ids)} nouvelles · "
         + " · ".join(f"{m['profil']}: {m['nouveaux']} new / {m['rappels']} rappels" for m in messages))
 

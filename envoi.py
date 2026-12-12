@@ -318,6 +318,11 @@ def run(payload: dict) -> dict:
     if not abonnes:
         log("aucun abonné Premium actif (secret ABONNES vide)")
         return bilan
+    heures = (payload.get("premium") or {}).get("heures_envoi")
+    if heures and now.hour not in heures and not os.environ.get("ENVOI_FORCE"):
+        log(f"envois Premium prévus à {', '.join(f'{h} h' for h in heures)} : rien à envoyer à {now.hour} h")
+        bilan["hors_horaire"] = True
+        return bilan
     etat_p = DATA / "envois.json"
     etat = json.loads(etat_p.read_text(encoding="utf-8")) if etat_p.exists() else {}
     demo = payload.get("demo")

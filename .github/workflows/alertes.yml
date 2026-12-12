@@ -1,10 +1,10 @@
-name: Alertes du matin
+name: Collecte des offres
 
 on:
-  # Chaque matin. Le portail n'est lu que si config.json › source.actif vaut true
-  # (en pause : il bloque les serveurs, HTTP 433) ; sinon le site tourne avec des exemples.
+  # Toutes les 2 heures de 6 h à 22 h (heure du Maroc) : on n'ajoute que les nouvelles offres
+  # et on supprime celles dont la date limite est passée. Envois Premium à 8 h, 12 h et 18 h.
   schedule:
-    - cron: "17 6 * * *"   # 7 h 17, heure du Maroc
+    - cron: "7 5-21/2 * * *"
   workflow_dispatch:
   push:
     branches: [main]

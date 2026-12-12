@@ -2,10 +2,10 @@
   "source": {
     "actif": true,
     "pourquoi_inactif": "Le portail bloque les accès automatiques depuis des serveurs (HTTP 433). Demande d'autorisation envoyée à la TGR.",
-    "pages_max": 60,
+    "pages_max": 100,
     "pause_secondes": 5
   },
-  "garder_jours_apres_cloture": 7,
+  "garder_jours_apres_cloture": 0,
   "villes": [
     "Casablanca",
     "Rabat",
@@ -82,6 +82,11 @@
     "admin_whatsapp": "",
     "admin_email": "",
     "prix": "à définir",
-    "endpoint": "https://script.google.com/macros/s/AKfycbymWHRR-vWOw8uL3Jtn36qY9oylld2DIoizx5EYkZSHTGo82upJn4O1aERs1Z4C32yVAQ/exec"
+    "endpoint": "https://script.google.com/macros/s/AKfycbymWHRR-vWOw8uL3Jtn36qY9oylld2DIoizx5EYkZSHTGo82upJn4O1aERs1Z4C32yVAQ/exec",
+    "heures_envoi": [
+      8,
+      12,
+      18
+    ]
   }
 }
