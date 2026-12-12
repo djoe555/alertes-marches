@@ -44,7 +44,7 @@ from urllib.parse import parse_qsl, quote, unquote, urlencode, urlparse
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
 MAROC = timezone(timedelta(hours=1))
-APP_URL = os.environ.get("APP_URL", "https://djoe555.github.io/alertes-marches/")
+APP_URL = os.environ.get("APP_URL", "https://djoe555.github.io/alertes-marches/app/")
 
 
 def log(*a):

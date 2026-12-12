@@ -164,6 +164,17 @@ footer a{color:#e7edf5;text-decoration:none}footer h4{color:#fff;margin:0 0 8px;
 .fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
 .fcols ul{list-style:none;margin:0;padding:0}.fcols li{margin:4px 0}
 .more{margin-top:12px}
+.hero{padding:18px 0 4px}.hero h1{font-size:clamp(28px,5.4vw,44px);max-width:820px}
+.search{display:flex;gap:8px;margin:18px 0 6px;max-width:720px}
+.search input{flex:1;min-width:0;min-height:52px;border:1px solid #cfd8e3;border-radius:14px;padding:0 16px;font:inherit;background:#fff;box-shadow:0 2px 10px rgba(13,27,46,.05)}
+.search .btn{min-height:52px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.steps i{font-style:normal;font-size:26px}.steps b{display:block;margin:6px 0 4px;font-size:16px}.steps p{margin:0;color:#3d4b5f;font-size:14.5px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.plan{background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:20px}
+.plan.on{border:2px solid #b8860b;box-shadow:0 8px 30px rgba(184,134,11,.12)}
+.plan>b{font-size:18px}.plan .px{font-size:26px;font-weight:700;margin:6px 0 10px;color:#12325b}
+.plan ul{list-style:none;padding:0;margin:0 0 16px}.plan li{margin:7px 0;font-size:15px}
 """
 
 
@@ -179,12 +190,12 @@ def page(rel: str, titre: str, desc: str, chemin: list[tuple[str, str]], corps: 
 <link rel="canonical" href="{SITE_URL}{canon}"><meta name="robots" content="index,follow">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_MA"><meta property="og:site_name" content="{NOM}">
 <meta property="og:title" content="{e(titre)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE_URL}{canon}">
-<meta property="og:image" content="{SITE_URL}icon-512.png"><meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#12325b"><link rel="icon" href="{rel}icon-192.png"><link rel="manifest" href="{rel}manifest.webmanifest">
+<meta property="og:image" content="{SITE_URL}app/icon-512.png"><meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#12325b"><link rel="icon" href="{rel}app/icon-192.png"><link rel="manifest" href="{rel}app/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{rel}marches/style.css">{scripts}</head><body>
-<header><div class="w"><a class="brand" href="{rel}marches/"><i>📑</i><span>Alertes <b>Marchés</b></span></a>
-<nav class="top"><a href="{rel}marches/">Secteurs</a><a href="{rel}villes/">Villes</a><a href="{rel}acheteurs/">Acheteurs</a><a class="app" href="{rel}">Ouvrir l'appli</a></nav></div></header>
+<header><div class="w"><a class="brand" href="{rel}"><i>📑</i><span>Alertes <b>Marchés</b></span></a>
+<nav class="top"><a href="{rel}marches/">Secteurs</a><a href="{rel}villes/">Villes</a><a href="{rel}acheteurs/">Acheteurs</a><a href="{rel}#premium">Premium</a><a class="app" href="{rel}app/">Se connecter</a></nav></div></header>
 <main class="w"><div class="crumb">{crumb}</div>{corps}</main>
 {{FOOTER}}</body></html>"""
 
@@ -206,7 +217,7 @@ def carte(o: dict, now: datetime) -> str:
 def liste(offres: list[dict], now: datetime, rel: str, lien_app: str, total: int) -> str:
     if not offres:
         return '<div class="box">Aucune offre ouverte pour le moment. Créez une alerte : vous serez prévenu dès la prochaine.</div>'
-    plus = (f'<p class="more"><a class="btn p" href="{rel}{lien_app}">Voir les {total} offres dans l\'appli →</a></p>'
+    plus = (f'<p class="more"><a class="btn p" href="{rel}app/{lien_app}">Voir les {total} offres dans l\'appli →</a></p>'
             if total > len(offres) else "")
     return f'<ol class="list">{"".join(carte(o, now) for o in offres)}</ol>{plus}'
 
@@ -251,7 +262,7 @@ def bloc_faq(q: list[tuple[str, str]]) -> tuple[str, dict]:
 
 
 def prem(rel: str, txt: str) -> str:
-    return f'<div class="prem"><div><b>⭐ {e(txt)}</b><span>Alertes chaque jour par e-mail ou WhatsApp, rappels avant chaque date limite.</span></div><a class="btn g" href="{rel}#alertes">Créer mon alerte</a></div>'
+    return f'<div class="prem"><div><b>⭐ {e(txt)}</b><span>Alertes chaque jour par e-mail ou WhatsApp, rappels avant chaque date limite.</span></div><a class="btn g" href="{rel}app/#alertes">Créer mon alerte</a></div>'
 
 
 # ------------------------------------------------------------------ génération
@@ -288,18 +299,19 @@ def build(out: Path) -> int:
     footer = ('<footer><div class="w"><div class="fcols">'
               '<div><h4>Secteurs</h4><ul>' + "".join(f'<li><a href="{{R}}marches/{k}/">{e(INFO[k]["nom"])}</a></li>' for k, _ in c_sec.most_common(8)) + '</ul></div>'
               '<div><h4>Villes</h4><ul>' + "".join(f'<li><a href="{{R}}villes/{v}/">{e(nom_ville[v])}</a></li>' for v in villes_top[:8]) + '</ul></div>'
-              '<div><h4>Explorer</h4><ul><li><a href="{R}">L\'appli et les alertes</a></li><li><a href="{R}marches/">Tous les secteurs</a></li><li><a href="{R}villes/">Toutes les villes</a></li><li><a href="{R}acheteurs/">Tous les acheteurs</a></li></ul></div>'
+              '<div><h4>Explorer</h4><ul><li><a href="{R}app/">L\'appli et les alertes</a></li><li><a href="{R}#premium">Pack Premium</a></li><li><a href="{R}marches/">Tous les secteurs</a></li><li><a href="{R}villes/">Toutes les villes</a></li><li><a href="{R}acheteurs/">Tous les acheteurs</a></li></ul></div>'
               '<div><h4>À savoir</h4><p>Données reprises des avis publiés sur le Portail marocain des marchés publics (marchespublics.gov.ma). Seul l\'avis officiel fait foi.</p></div>'
               '</div></div></footer>')
 
     def ecrire(chemin: str, htm: str):
         nonlocal fichiers
-        prof = chemin.count("/") + 1
+        prof = chemin.count("/") + 1 if chemin else 0
         rel = "../" * prof
-        p = out / chemin / "index.html"
+        p = out / chemin / "index.html" if chemin else out / "index.html"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(htm.replace("{FOOTER}", footer.replace("{R}", rel)), encoding="utf-8")
-        urls.append(chemin + "/")
+        if chemin:
+            urls.append(chemin + "/")
         fichiers += 1
 
     def kpis(lot):
@@ -314,12 +326,50 @@ def build(out: Path) -> int:
             + (" <b>Données d'exemple en attendant la collecte réelle.</b>" if demo else "") + "</p>")
     docs = '<h2>Documents souvent demandés</h2><div class="box"><ul>' + "".join(f"<li>{e(x)}</li>" for x in DOCS) + "</ul></div>"
 
+    # --- page d'accueil du site (adresse principale)
+    rel = ""
+    prix = str((d.get("premium") or {}).get("prix") or "")
+    prix_txt = prix if prix and "définir" not in prix else "Sur demande"
+    neuves = sorted([o for o in offres if o.get("vu_le", "")[:10] == now.date().isoformat()], key=lambda o: o.get("vu_le", ""), reverse=True)
+    neuves = neuves if len(neuves) < len(offres) * 0.8 else sorted(offres, key=lambda o: o.get("publie") or "", reverse=True)
+    q = faq("publics", len(offres))
+    fh, fl = bloc_faq(q)
+    etapes = [("🔎", "Cherchez", "Par mots-clés, ville, secteur ou acheteur. La recherche IA comprend aussi les fautes et les synonymes."),
+              ("🔔", "Créez vos alertes", "Enregistrez vos critères : l'appli vous signale chaque nouvelle offre qui vous correspond."),
+              ("📅", "Ne ratez aucune date", "Rappels avant chaque date limite, ajout au calendrier et lien direct vers le dossier officiel.")]
+    plans = [("Gratuit", "0 DH", ["Toutes les offres ouvertes, mises à jour toute la journée", "Recherche IA et filtres avancés", "Alertes dans l'appli, favoris, rappels calendrier"], False),
+             ("Premium", prix_txt, ["Alertes automatiques par e-mail ou WhatsApp", "Envois à 8 h, 12 h et 18 h, nouveautés seulement", "Rappels avant chaque date limite", "Plusieurs alertes et filtres sur mesure"], True)]
+    corps = (f'<section class="hero"><h1>Tous les appels d\'offres publics du Maroc, au même endroit</h1>'
+             f'<p class="lede">{len(offres)} marchés ouverts repris du portail officiel, mis à jour plusieurs fois par jour. Recherche intelligente, alertes et rappels avant chaque date limite.</p>'
+             f'<form class="search" action="app/" onsubmit="location.href=\'app/#q=\'+encodeURIComponent(this.q.value);return false">'
+             f'<input name="q" type="search" placeholder="Ex. : voirie Meknès, matériel informatique, nettoyage…" aria-label="Rechercher un appel d\'offres"><button class="btn p">Rechercher</button></form>'
+             f'<div class="cta"><a class="btn g" href="app/">Créer un compte gratuit</a><a class="btn" href="#premium">Voir le Premium</a></div></section>'
+             f'{kpis(offres)}'
+             f'<h2>Par secteur</h2>{hubs(c_sec, rel)}<p class="more"><a href="marches/">Tous les secteurs →</a></p>'
+             f'<h2>🆕 Dernières publiées</h2>{liste(neuves[:6], now, rel, "#pub=0", len(neuves))}'
+             f'<h2>⏰ Clôturent bientôt</h2>{liste(offres[:6], now, rel, "#delai=3", len(offres))}'
+             '<h2>Comment ça marche</h2><div class="steps">' + "".join(f'<div class="box"><i>{a}</i><b>{e(b)}</b><p>{e(c)}</p></div>' for a, b, c in etapes) + '</div>'
+             f'<h2>Par ville</h2>{chips([(nom_ville[v], f"villes/{v}/", len(par_ville[v])) for v in sorted(par_ville, key=lambda v: -len(par_ville[v]))[:24]])}<p class="more"><a href="villes/">Toutes les villes →</a></p>'
+             f'<h2>Acheteurs les plus actifs</h2>{chips([(nom_ach[a], f"acheteurs/{a}/", len(par_ach[a])) for a in sorted(par_ach, key=lambda a: -len(par_ach[a]))[:12]])}<p class="more"><a href="acheteurs/">Tous les acheteurs →</a></p>'
+             '<h2 id="premium">Nos offres</h2><div class="plans">' + "".join(
+                 f'<div class="plan{" on" if hot else ""}"><b>{e(n)}</b><div class="px">{e(px)}</div><ul>' + "".join(f"<li>✓ {e(x)}</li>" for x in li) + "</ul>"
+                 + (f'<a class="btn g" href="app/#premium">Demander le Premium</a>' if hot else f'<a class="btn" href="app/">Commencer gratuitement</a>') + "</div>"
+                 for n, px, li, hot in plans) + '</div>'
+             f'{docs}{fh}{note}'
+             '<script>if(/=|^#(alertes|premium)$/.test(location.hash)&&location.hash!=="#premium")location.replace("app/"+location.hash);'
+             'else if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)location.replace("app/")</script>')
+    site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": NOM, "url": SITE_URL,
+               "potentialAction": {"@type": "SearchAction", "target": SITE_URL + "app/#q={search_term_string}", "query-input": "required name=search_term_string"}}
+    ecrire("", page(rel, f"Appels d'offres et marchés publics au Maroc : {len(offres)} offres ouvertes | {NOM}",
+                    f"Tous les appels d'offres publics du Maroc : {len(offres)} marchés ouverts, par secteur, ville et acheteur. Recherche IA, alertes e-mail et WhatsApp, rappels avant la date limite.",
+                    [("Accueil", None)], corps, "", [fl, site_ld]))
+
     # --- index des secteurs
     rel = "../"
     q = faq("publics", len(offres))
     fh, fl = bloc_faq(q)
     corps = (f'<h1>Appels d\'offres et marchés publics au Maroc</h1><p class="lede">Toutes les consultations ouvertes, classées par secteur, ville et acheteur. '
-             f'Mis à jour le {maj_txt}.</p>{kpis(offres)}<div class="cta"><a class="btn p" href="{rel}">🔍 Rechercher avec l\'IA</a><a class="btn" href="{rel}#alertes">🔔 Créer une alerte</a></div>'
+             f'Mis à jour le {maj_txt}.</p>{kpis(offres)}<div class="cta"><a class="btn p" href="{rel}app/">🔍 Rechercher avec l\'IA</a><a class="btn" href="{rel}app/#alertes">🔔 Créer une alerte</a></div>'
              f'<h2>Par secteur</h2>{hubs(c_sec, rel)}'
              f'<h2>Clôturent bientôt</h2>{liste(offres[:12], now, rel, "#delai=3", len(offres))}'
              f'<h2>Par ville</h2>{chips([(nom_ville[v], f"{rel}villes/{v}/", len(par_ville[v])) for v in sorted(par_ville, key=lambda v: -len(par_ville[v]))[:40]])}'
@@ -328,7 +378,7 @@ def build(out: Path) -> int:
              f'<p class="more"><a href="{rel}acheteurs/">Tous les acheteurs →</a></p>{prem(rel, "Ne ratez plus un appel d’offres")}{docs}{fh}{note}')
     ecrire("marches", page(rel, f"Appels d'offres au Maroc : {len(offres)} marchés publics ouverts | {NOM}",
                            f"{len(offres)} appels d'offres publics ouverts au Maroc, par secteur, ville et acheteur. Dates limites, estimations, cautions et alertes e-mail ou WhatsApp.",
-                           [("Accueil", ""), ("Marchés", None)], corps, "marches/", [fl]))
+                           [("Accueil", ""), ("Secteurs", None)], corps, "marches/", [fl]))
 
     # --- un secteur, puis secteur × ville
     for k, lot in par_sec.items():
@@ -339,7 +389,7 @@ def build(out: Path) -> int:
         fh, fl = bloc_faq(faq(nom, len(lot)))
         app = f"#cat={quote(lot[0]['categorie'])}" if len({o['categorie'] for o in lot}) == 1 else ""
         corps = (f'<h1>Appels d\'offres {e(nom)} au Maroc</h1><p class="lede">{len(lot)} marchés publics {e(nom.lower())} ouverts, du plus urgent au plus lointain. Mis à jour le {maj_txt}.</p>'
-                 f'{kpis(lot)}<div class="cta"><a class="btn p" href="#liste">Voir les {len(lot)} marchés ouverts</a><a class="btn" href="{rel}#alertes">🔔 Alerte {e(nom)}</a></div>'
+                 f'{kpis(lot)}<div class="cta"><a class="btn p" href="#liste">Voir les {len(lot)} marchés ouverts</a><a class="btn" href="{rel}app/#alertes">🔔 Alerte {e(nom)}</a></div>'
                  f'<h2>Autres secteurs</h2>{hubs(c_sec, rel, k)}'
                  f'<h2 id="liste">Marchés {e(nom)} ouverts</h2>{liste(lot[:LISTE_MAX], now, rel, app, len(lot))}'
                  f'<h2>Villes actives</h2>{chips([(nom_ville[v], f"{rel}marches/{k}/{v}/" if c >= MIN_COMBO else f"{rel}villes/{v}/", c) for v, c in cv.most_common(60)])}'
@@ -347,7 +397,7 @@ def build(out: Path) -> int:
                  f'{prem(rel, "Recevez les marchés " + nom + " dès leur publication")}{docs}{fh}{note}')
         ecrire(f"marches/{k}", page(rel, f"Appels d'offres {nom} au Maroc : {len(lot)} marchés ouverts | {NOM}",
                                     f"{len(lot)} appels d'offres {nom} ouverts au Maroc : dates limites, estimations, cautions, villes et acheteurs. Alertes gratuites.",
-                                    [("Accueil", ""), ("Marchés", "marches/"), (nom, None)], corps, f"marches/{k}/", [fl]))
+                                    [("Accueil", ""), ("Secteurs", "marches/"), (nom, None)], corps, f"marches/{k}/", [fl]))
         for v, c in cv.items():
             if c < MIN_COMBO:
                 continue
@@ -355,13 +405,13 @@ def build(out: Path) -> int:
             rel = "../../../"
             vn = nom_ville[v]
             corps = (f'<h1>Appels d\'offres {e(nom)} à {e(vn)}</h1><p class="lede">{len(sous)} marchés publics {e(nom.lower())} ouverts à {e(vn)} et dans sa province. Mis à jour le {maj_txt}.</p>'
-                     f'{kpis(sous)}<div class="cta"><a class="btn p" href="{rel}#ville={quote(vn)}">Ouvrir dans l\'appli</a><a class="btn" href="{rel}marches/{k}/">Tout le secteur {e(nom)}</a></div>'
+                     f'{kpis(sous)}<div class="cta"><a class="btn p" href="{rel}app/#ville={quote(vn)}">Ouvrir dans l\'appli</a><a class="btn" href="{rel}marches/{k}/">Tout le secteur {e(nom)}</a></div>'
                      f'<h2>Marchés ouverts</h2>{liste(sous[:LISTE_MAX], now, rel, "#ville=" + quote(vn), len(sous))}'
                      f'<h2>Autres secteurs à {e(vn)}</h2>{hubs(Counter(o["_sec"] for o in par_ville[v]), rel, k, "")}'
                      f'{prem(rel, "Alerte " + nom + " à " + vn)}{note}')
             ecrire(f"marches/{k}/{v}", page(rel, f"Appels d'offres {nom} à {vn} : {len(sous)} marchés ouverts | {NOM}",
                                             f"{len(sous)} appels d'offres {nom} ouverts à {vn} : dates limites, estimations et acheteurs publics.",
-                                            [("Accueil", ""), ("Marchés", "marches/"), (nom, f"marches/{k}/"), (vn, None)], corps, f"marches/{k}/{v}/", []))
+                                            [("Accueil", ""), ("Secteurs", "marches/"), (nom, f"marches/{k}/"), (vn, None)], corps, f"marches/{k}/{v}/", []))
 
     # --- villes
     rel = "../"
@@ -377,7 +427,7 @@ def build(out: Path) -> int:
         ca = Counter(o["_a"] for o in lot)
         fh, fl = bloc_faq(faq("à " + vn, len(lot)))
         corps = (f'<h1>Appels d\'offres à {e(vn)}</h1><p class="lede">{len(lot)} marchés publics ouverts à {e(vn)} et dans sa province. Mis à jour le {maj_txt}.</p>'
-                 f'{kpis(lot)}<div class="cta"><a class="btn p" href="{rel}#ville={quote(vn)}">Ouvrir dans l\'appli</a><a class="btn" href="{rel}#alertes">🔔 Alerte {e(vn)}</a></div>'
+                 f'{kpis(lot)}<div class="cta"><a class="btn p" href="{rel}app/#ville={quote(vn)}">Ouvrir dans l\'appli</a><a class="btn" href="{rel}app/#alertes">🔔 Alerte {e(vn)}</a></div>'
                  f'<h2>Par secteur à {e(vn)}</h2>{chips([(INFO[s]["ico"] + " " + INFO[s]["nom"], f"{rel}marches/{s}/{v}/" if c >= MIN_COMBO else f"{rel}marches/{s}/", c) for s, c in cs.most_common()])}'
                  f'<h2>Marchés ouverts</h2>{liste(lot[:LISTE_MAX], now, rel, "#ville=" + quote(vn), len(lot))}'
                  f'<h2>Acheteurs actifs à {e(vn)}</h2>{chips([(nom_ach[a], f"{rel}acheteurs/{a}/", c) for a, c in ca.most_common(12)])}'
@@ -399,7 +449,7 @@ def build(out: Path) -> int:
         cs = Counter(o["_sec"] for o in lot)
         cv = Counter(o["_v"] for o in lot if o["_v"])
         corps = (f'<h1>Appels d\'offres de {e(an)}</h1><p class="lede">{len(lot)} consultation{"s" if len(lot) > 1 else ""} ouverte{"s" if len(lot) > 1 else ""}. Mis à jour le {maj_txt}.</p>'
-                 f'{kpis(lot)}<div class="cta"><a class="btn" href="{rel}#alertes">🔔 Suivre cet acheteur</a></div>'
+                 f'{kpis(lot)}<div class="cta"><a class="btn" href="{rel}app/#alertes">🔔 Suivre cet acheteur</a></div>'
                  f'<h2>Secteurs</h2>{chips([(INFO[s]["ico"] + " " + INFO[s]["nom"], f"{rel}marches/{s}/", c) for s, c in cs.most_common()])}'
                  + (f'<h2>Lieux</h2>{chips([(nom_ville[v], f"{rel}villes/{v}/", c) for v, c in cv.most_common(12)])}' if cv else "")
                  + f'<h2>Marchés ouverts</h2>{liste(lot[:80], now, rel, "#q=" + quote(an[:40]), len(lot))}{prem(rel, "Soyez prévenu des prochains marchés de cet acheteur")}{note}')

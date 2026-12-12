@@ -62,9 +62,11 @@ jobs:
           git push
       - name: Préparer le site
         run: |
-          mkdir -p _site/data
-          cp index.html admin.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
-          cp data/offres.json data/messages.json data/semantique.json data/vecteurs.json _site/data/
+          # l'appli (connexion, recherche IA, alertes) vit dans /app/ ; l'adresse principale est le site public
+          mkdir -p _site/app/data
+          cp index.html admin.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/app/
+          cp data/offres.json data/messages.json data/semantique.json data/vecteurs.json _site/app/data/
+          cp site/admin.html site/sw.js _site/
           python pages.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
