@@ -77,6 +77,11 @@ Mise en place (10 minutes, une seule fois) :
 5. Dans `config.json`, mets cette URL dans `premium.endpoint`.
 6. Dans GitHub (Settings › Secrets and variables › Actions), crée `APPS_SCRIPT_URL` (l'URL) et `APPS_SCRIPT_TOKEN` (le TOKEN).
 
+**Page admin** : https://djoe555.github.io/alertes-marches/admin.html — réservée à l'adresse enregistrée dans la propriété
+`ADMIN_EMAIL` du script (par défaut, le compte Google qui a lancé `installer`). Connexion par code à usage unique reçu par
+e-mail (valable 10 minutes, session de 6 heures). Tu y vois les demandes en attente (Approuver / Refuser), les abonnés
+(prolonger, arrêter) et les comptes clients.
+
 Ensuite : onglet **Comptes** = tes clients ; onglet **Abonnés** = les alertes Premium (statut « En attente », « Actif »,
 « Refusé », « Terminé »). Écris « test » dans la colonne Note pour qu'un abonné reçoive aussi les offres d'exemple.
 Sans SMTP, les alertes du matin partent depuis ton compte Google (environ 100 e-mails par jour avec un compte Gmail gratuit).

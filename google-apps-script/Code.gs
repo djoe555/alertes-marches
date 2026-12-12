@@ -10,7 +10,7 @@
  *   6. gère les comptes clients (feuille « Comptes ») : connexion sans mot de passe, par code reçu par e-mail.
  *
  * Réglages : Paramètres du projet › Propriétés du script :
- *   ADMIN_EMAIL   ton adresse (reçoit les demandes)
+ *   ADMIN_EMAIL   ton adresse : reçoit les demandes, et seule adresse autorisée sur la page admin
  *   TOKEN         un long mot de passe aléatoire, le même que le secret GitHub APPS_SCRIPT_TOKEN
  *   DUREE_JOURS   durée d'un abonnement approuvé (ex. 30)
  *   APP_URL       https://djoe555.github.io/alertes-marches/
@@ -67,7 +67,7 @@ const TXT_CODE = {
   ar: ["رمز الدخول", c => `رمز الدخول إلى Alertes Marchés: ${c}\nصالح لمدة 10 دقائق.`],
 };
 
-function envoyerCode_(email, langue) {
+function envoyerCode_(email, langue, destinataire) {
   const cache = CacheService.getScriptCache();
   const essais = Number(cache.get("n:" + email) || 0);
   if (essais >= 5) return false;  // 5 codes par heure au plus
@@ -76,7 +76,7 @@ function envoyerCode_(email, langue) {
   cache.put("c:" + email, hash_(code), 600);
   cache.remove("f:" + email);
   const t = TXT_CODE[langue] || TXT_CODE.fr;
-  MailApp.sendEmail({ to: email, subject: `${code} – ${t[0]}`, body: t[1](code), name: "Alertes Marchés",
+  MailApp.sendEmail({ to: destinataire || email, subject: `${code} – ${t[0]}`, body: t[1](code), name: "Alertes Marchés",
     htmlBody: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto"><div style="background:#12325b;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:bold">Alertes Marchés</div><div style="border:1px solid #e3e7ee;border-top:0;padding:24px;border-radius:0 0 12px 12px;text-align:center"><p style="color:#5d6878">${t[0]}</p><div style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#12325b">${code}</div><p style="color:#5d6878;font-size:13px">${t[1]("").split("\n")[1]}</p></div></div>` });
   return true;
 }
@@ -158,6 +158,7 @@ function doPost(e) {
 
   if (d.action === "envoyer") return envoyer_(d);  // utilisé par GitHub Actions
   if (["inscription", "connexion", "verifier", "moi"].includes(d.action)) return comptesPost_(d);
+  if (String(d.action || "").startsWith("admin_")) return adminPost_(d);
 
   if (d.action !== "demande") return json_({ ok: false, err: "action" });
   const canal = d.canal === "whatsapp" ? "whatsapp" : "email";
@@ -226,26 +227,71 @@ function doGet(e) {
   if (a === "approuver" || a === "refuser") {
     const id = String(e.parameter.id || "");
     if (signe_(id) !== e.parameter.s) return page_("Lien invalide", "Ce lien n'est pas valable.", "info");
-    const r = trouve_(id);
-    if (!r) return page_("Demande introuvable", "Elle a peut-être été supprimée du tableau.", "info");
-    const [, , statut, canal, contact, nom, , , langue] = r.vals;
-    if (a === "refuser") {
-      r.sh.getRange(r.row, 3).setValue("Refusé");
-      return page_("Demande refusée", `${nom} – ${contact}`, "non");
-    }
-    if (statut === "Actif") return page_("Déjà actif", `${nom} – ${contact}`, "info");
-    const fin = new Date(); fin.setDate(fin.getDate() + Number(prop("DUREE_JOURS", "30")));
-    r.sh.getRange(r.row, 3).setValue("Actif");
-    r.sh.getRange(r.row, 8).setValue(fin);
-    let note = "";
-    if (canal === "email") { bienvenue_(contact, nom, fin, langue); note = "Le client vient de recevoir un e-mail de confirmation."; }
-    else {
-      const txt = encodeURIComponent(msgBienvenue_(langue, nom, fin).texte);
-      note = `Envoie-lui la confirmation : <a href="https://wa.me/${contact.replace(/\D/g, "")}?text=${txt}">ouvrir WhatsApp</a>`;
-    }
-    return page_("Accès activé ✓", `${nom} – ${contact}<br>Jusqu'au ${Utilities.formatDate(fin, "Africa/Casablanca", "dd/MM/yyyy")}.<br><br>${note}`, "ok");
+    const r = decide_(id, a);
+    if (!r.ok) return page_(r.titre, r.texte, "info");
+    return page_(r.titre, r.texte, a === "approuver" ? "ok" : "non");
   }
   return page_("Alertes Marchés", "Service en ligne.", "info");
+}
+
+// Approuver / refuser / prolonger / terminer une ligne du tableau « Abonnés »
+function decide_(id, op, jours) {
+  const r = trouve_(id);
+  if (!r) return { ok: false, titre: "Demande introuvable", texte: "Elle a peut-être été supprimée du tableau." };
+  const [, , statut, canal, contact, nom, , finAct, langue] = r.vals;
+  const fmt = d => Utilities.formatDate(d, "Africa/Casablanca", "dd/MM/yyyy");
+  if (op === "refuser") { r.sh.getRange(r.row, 3).setValue("Refusé"); return { ok: true, titre: "Demande refusée", texte: `${nom} – ${contact}` }; }
+  if (op === "terminer") { r.sh.getRange(r.row, 3).setValue("Terminé"); return { ok: true, titre: "Abonnement arrêté", texte: `${nom} – ${contact}` }; }
+  if (op === "prolonger") {
+    const base = finAct && new Date(finAct) > new Date() ? new Date(finAct) : new Date();
+    base.setDate(base.getDate() + Number(jours || prop("DUREE_JOURS", "30")));
+    r.sh.getRange(r.row, 8).setValue(base); r.sh.getRange(r.row, 3).setValue("Actif");
+    return { ok: true, titre: "Abonnement prolongé", texte: `${nom} – jusqu'au ${fmt(base)}` };
+  }
+  if (statut === "Actif") return { ok: false, titre: "Déjà actif", texte: `${nom} – ${contact}` };
+  const fin = new Date(); fin.setDate(fin.getDate() + Number(jours || prop("DUREE_JOURS", "30")));
+  r.sh.getRange(r.row, 3).setValue("Actif");
+  r.sh.getRange(r.row, 8).setValue(fin);
+  let note = "", wa = "";
+  if (canal === "email") { bienvenue_(contact, nom, fin, langue); note = "Le client vient de recevoir un e-mail de confirmation."; }
+  else {
+    wa = `https://wa.me/${String(contact).replace(/\D/g, "")}?text=${encodeURIComponent(msgBienvenue_(langue, nom, fin).texte)}`;
+    note = `Envoie-lui la confirmation : <a href="${wa}">ouvrir WhatsApp</a>`;
+  }
+  return { ok: true, titre: "Accès activé ✓", texte: `${nom} – ${contact}<br>Jusqu'au ${fmt(fin)}.<br><br>${note}`, wa };
+}
+
+// ------------------------------------------------------------------ espace admin (réservé à ADMIN_EMAIL, code à usage unique)
+function adminPost_(d) {
+  const email = String(d.email || "").trim().toLowerCase();
+  const admin = String(prop("ADMIN_EMAIL", "")).trim().toLowerCase();
+  const cache = CacheService.getScriptCache();
+  if (d.action === "admin_code") {
+    if (email && email === admin) envoyerCode_("admin:" + email, "fr", email);
+    return json_({ ok: true });  // même réponse pour tout le monde : on ne révèle pas qui est admin
+  }
+  if (d.action === "admin_verifier") {
+    if (email !== admin) return json_({ ok: false, err: "code" });
+    const k = "admin:" + email, fautes = Number(cache.get("f:" + k) || 0);
+    if (fautes >= 5) return json_({ ok: false, err: "trop" });
+    if (cache.get("c:" + k) !== hash_(String(d.code || "").trim())) { cache.put("f:" + k, String(fautes + 1), 600); return json_({ ok: false, err: "code" }); }
+    cache.remove("c:" + k);
+    const jeton = Utilities.getUuid() + Utilities.getUuid();
+    cache.put("adm:" + hash_(jeton), "1", 21600);  // session de 6 h
+    return json_({ ok: true, jeton });
+  }
+  if (!d.jeton || !cache.get("adm:" + hash_(String(d.jeton)))) return json_({ ok: false, err: "session" });
+  if (d.action === "admin_liste") {
+    const iso = x => x instanceof Date ? x.toISOString() : String(x || "");
+    const ab = feuille_().getDataRange().getValues().slice(1).map(r => ({ id: r[0], le: iso(r[1]), statut: r[2], canal: r[3], contact: r[4], nom: r[5], filtres: r[6], fin: iso(r[7]), langue: r[8], note: r[9] }));
+    const cp = comptes_().getDataRange().getValues().slice(1).map(r => ({ email: r[0], nom: r[1], entreprise: r[2], tel: r[3], langue: r[4], cree: iso(r[5]), vu: iso(r[6]), statut: r[7] }));
+    return json_({ ok: true, abonnes: ab, comptes: cp, quota: MailApp.getRemainingDailyQuota(), duree: Number(prop("DUREE_JOURS", "30")) });
+  }
+  if (d.action === "admin_action") {
+    const lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try { return json_(decide_(String(d.id || ""), String(d.op || ""), d.jours)); } finally { lock.releaseLock(); }
+  }
+  return json_({ ok: false, err: "action" });
 }
 
 function msgBienvenue_(langue, nom, fin) {
