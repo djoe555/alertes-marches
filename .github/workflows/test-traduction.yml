@@ -2,16 +2,23 @@ name: Test traduction
 on: workflow_dispatch
 permissions:
   contents: read
-  models: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - run: |
-          echo "== catalogue"; curl -sS -L https://models.github.ai/catalog/models -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" | head -c 600; echo
-          for m in openai/gpt-4.1-mini openai/gpt-4o-mini; do for v in 2022-11-28 2026-03-10; do
-          echo "== $m $v"; curl -sS -L -i -X POST https://models.github.ai/inference/chat/completions \
-            -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: $v" -H "Content-Type: application/json" \
-            -d "{\"model\":\"$m\",\"messages\":[{\"role\":\"user\",\"content\":\"Translate to English: Travaux de voirie\"}]}" | head -c 700; echo; done; done
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          time pip install -q argostranslate 2>&1 | tail -3
+          time python - <<'PY'
+          import time, argostranslate.package as P, argostranslate.translate as T
+          P.update_package_index()
+          av = P.get_available_packages()
+          for a, b in [("fr","en"),("en","es"),("en","ar"),("ar","en")]:
+              p = next((x for x in av if x.from_code==a and x.to_code==b), None)
+              print(a, b, p and p.package_version)
+              if p: P.install_from_path(p.download())
+          titres = ["Travaux d'aménagement de la voirie du quartier Al Amal", "Acquisition de matériel informatique pour la direction régionale", "Entretien et nettoyage des locaux de la commune"]*10
+          for lg in ["en","es","ar"]:
+              t0=time.time(); out=[T.translate(x,"fr",lg) for x in titres]; print(lg, round(time.time()-t0,1),"s pour",len(titres), "|", out[0], "|", out[1])
+          PY
