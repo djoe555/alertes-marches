@@ -12,6 +12,7 @@ une recherche tolérante (fautes, pluriels, accents), sans planter la collecte.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -130,6 +131,15 @@ def build(offres: list[dict], profils: list[dict], lexique: list[str], data_dir:
                 mots[vocab[i]] = voisins
     idf = {w: round(float(np.log(1 + len(offres) / (1 + f))), 2) for w, f in freq.items()}
 
+    # 2 bis) index vectoriel pour la recherche dans l'appli (type RAG) :
+    #   - chaque offre = moyenne de son vecteur de phrase et de ses vecteurs de mots ;
+    #   - chaque mot du vocabulaire a son vecteur : l'appli compose le vecteur de la requête ;
+    #   - réduction à 128 dimensions (ACP) et entiers 8 bits pour rester léger sur téléphone.
+    try:
+        export_vecteurs(offres, E, vocab, V, idf, data_dir)
+    except Exception as e:
+        print(f"[semantique] index vectoriel non exporté : {e!r}", file=sys.stderr)
+
     # 3) profils décrits en langage naturel → score de pertinence par offre
     for p in profils:
         desc = p.get("description") or " ".join(p.get("mots", []))
@@ -153,3 +163,35 @@ def query_scores(q: str) -> dict[str, float]:
 
 def seuil_requete() -> float:
     return 0.42 if mode == "ia" else 0.35
+
+
+def _b64(m: np.ndarray) -> str:
+    q = np.clip(np.round(m * 127), -127, 127).astype(np.int8)
+    return base64.b64encode(q.tobytes()).decode()
+
+
+def export_vecteurs(offres, E, vocab, V, idf, data_dir: Path, dim: int = 128) -> None:
+    widx = {w: i for i, w in enumerate(vocab)}
+    O = np.zeros_like(E)
+    for i, o in enumerate(offres):
+        ids = [widx[t] for t in set(tokens(o["objet"] + " " + o["acheteur"])) if t in widx]
+        if ids:
+            wts = np.array([idf.get(vocab[j], 1.0) for j in ids], dtype=np.float32)[:, None]
+            wavg = (V[ids] * wts).sum(0)
+            wavg /= np.linalg.norm(wavg) or 1
+            O[i] = 0.5 * E[i] + 0.5 * wavg
+        else:
+            O[i] = E[i]
+    O /= np.linalg.norm(O, axis=1, keepdims=True)
+    X = np.vstack([O, V])
+    mu = X.mean(0)
+    k = min(dim, X.shape[1], max(2, X.shape[0] - 1))
+    _, _, Vt = np.linalg.svd(X - mu, full_matrices=False)
+    P = Vt[:k].T
+    def proj(M):
+        Z = (M - mu) @ P
+        return Z / np.maximum(np.linalg.norm(Z, axis=1, keepdims=True), 1e-9)
+    payload = {"dim": int(k), "mode": mode, "ids": [o["id"] for o in offres], "ov": _b64(proj(O)),
+               "mots": vocab, "wv": _b64(proj(V))}
+    (data_dir / "vecteurs.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"[semantique] index vectoriel : {len(offres)} offres + {len(vocab)} mots × {k} dim", file=sys.stderr)

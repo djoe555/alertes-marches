@@ -95,7 +95,8 @@ html[dir=rtl] .sbox{padding:4px 14px 4px 4px}
 .card .h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .card h3{font-size:15.5px;font-weight:600;line-height:1.4}
 .pill{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:var(--paper);color:var(--muted);white-space:nowrap}
-.pill.u{background:var(--red-bg);color:var(--red)}.pill.n{background:var(--green-bg);color:var(--green)}
+.pill.u{background:var(--red-bg);color:var(--red)}.pill.m{background:#eef3fa;color:var(--navy2)}
+.closest{background:#eef3fa;color:var(--navy);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:10px}.pill.n{background:var(--green-bg);color:var(--green)}
 .meta{font-size:13.5px;color:var(--muted);margin-top:4px}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
 .foot b{font-weight:600}
@@ -167,7 +168,7 @@ fr:{h1:"Tous les appels d'offres publics du Maroc, <em>trouvés par l'IA</em>",s
  mk_alert:"🔔 Créer une alerte",n_offres:n=>`${n} offre${n>1?"s":""}`,more:n=>`Voir plus (${n})`,none:"Aucune offre avec ces filtres.",clear:"Effacer les filtres",
  s_pert:"Pertinence",s_new:"Plus récentes",s_dl:"Date limite proche",s_mdesc:"Montant décroissant",s_masc:"Montant croissant",
  c_Travaux:"Travaux",c_Fournitures:"Fournitures",c_Services:"Services",c_Autre:"Autre",
- new:"Nouveau",closed:"Clôturé",tday:"Aujourd'hui",jm:n=>`J-${n}`,dleft:n=>n===0?"aujourd'hui":n===1?"demain":`dans ${n} jours`,limit:"Limite",why:"Trouvé par le sens :",
+ new:"Nouveau",closed:"Clôturé",tday:"Aujourd'hui",jm:n=>`J-${n}`,dleft:n=>n===0?"aujourd'hui":n===1?"demain":`dans ${n} jours`,limit:"Limite",why:"Trouvé par le sens :",closest:"Aucun résultat exact : voici les offres les plus proches par le sens.",
  f_ville:"Ville",f_allv:"Toutes les villes",f_delai:"Date limite",f_pub:"Publiée",f_proc:"Procédure",f_ach:"Acheteur public",f_ach_ph:"Commune, province, université…",f_min:"Montant min. (DH)",f_max:"Montant max. (DH)",f_clos:"Afficher aussi les offres clôturées",
  d_1:"Demain au plus tard",d_3:"Sous 3 jours",d_7:"Sous 7 jours",d_15:"Sous 15 jours",d_30:"Sous 30 jours",d_31:"Plus de 30 jours",p_0:"Aujourd'hui",p_3:"3 derniers jours",p_7:"Cette semaine",p_30:"Ce mois-ci",
  apply:"Voir les résultats",reset:"Tout effacer",share:"Partager la recherche",copied:"Lien copié ✓",
@@ -192,7 +193,7 @@ en:{h1:"Every public tender in Morocco, <em>found by AI</em>",sub:"Search by mea
  mk_alert:"🔔 Create an alert",n_offres:n=>`${n} tender${n>1?"s":""}`,more:n=>`Show more (${n})`,none:"No tender matches these filters.",clear:"Clear filters",
  s_pert:"Relevance",s_new:"Newest",s_dl:"Closest deadline",s_mdesc:"Highest amount",s_masc:"Lowest amount",
  c_Travaux:"Works",c_Fournitures:"Supplies",c_Services:"Services",c_Autre:"Other",
- new:"New",closed:"Closed",tday:"Today",jm:n=>`D-${n}`,dleft:n=>n===0?"today":n===1?"tomorrow":`in ${n} days`,limit:"Deadline",why:"Found by meaning:",
+ new:"New",closed:"Closed",tday:"Today",jm:n=>`D-${n}`,dleft:n=>n===0?"today":n===1?"tomorrow":`in ${n} days`,limit:"Deadline",why:"Found by meaning:",closest:"No exact match: here are the closest tenders by meaning.",
  f_ville:"City",f_allv:"All cities",f_delai:"Deadline",f_pub:"Published",f_proc:"Procedure",f_ach:"Public buyer",f_ach_ph:"Municipality, province, university…",f_min:"Min. amount (MAD)",f_max:"Max. amount (MAD)",f_clos:"Also show closed tenders",
  d_1:"By tomorrow",d_3:"Within 3 days",d_7:"Within 7 days",d_15:"Within 15 days",d_30:"Within 30 days",d_31:"More than 30 days",p_0:"Today",p_3:"Last 3 days",p_7:"This week",p_30:"This month",
  apply:"Show results",reset:"Clear all",share:"Share this search",copied:"Link copied ✓",
@@ -217,7 +218,7 @@ es:{h1:"Todas las licitaciones públicas de Marruecos, <em>encontradas por IA</e
  mk_alert:"🔔 Crear una alerta",n_offres:n=>`${n} licitaci${n>1?"ones":"ón"}`,more:n=>`Ver más (${n})`,none:"Ninguna licitación con estos filtros.",clear:"Borrar filtros",
  s_pert:"Relevancia",s_new:"Más recientes",s_dl:"Plazo más cercano",s_mdesc:"Importe mayor",s_masc:"Importe menor",
  c_Travaux:"Obras",c_Fournitures:"Suministros",c_Services:"Servicios",c_Autre:"Otro",
- new:"Nueva",closed:"Cerrada",tday:"Hoy",jm:n=>`D-${n}`,dleft:n=>n===0?"hoy":n===1?"mañana":`en ${n} días`,limit:"Plazo",why:"Encontrada por significado:",
+ new:"Nueva",closed:"Cerrada",tday:"Hoy",jm:n=>`D-${n}`,dleft:n=>n===0?"hoy":n===1?"mañana":`en ${n} días`,limit:"Plazo",why:"Encontrada por significado:",closest:"Sin coincidencia exacta: estas son las licitaciones más cercanas por significado.",
  f_ville:"Ciudad",f_allv:"Todas las ciudades",f_delai:"Plazo",f_pub:"Publicada",f_proc:"Procedimiento",f_ach:"Comprador público",f_ach_ph:"Municipio, provincia, universidad…",f_min:"Importe mín. (MAD)",f_max:"Importe máx. (MAD)",f_clos:"Mostrar también las cerradas",
  d_1:"Hasta mañana",d_3:"En 3 días",d_7:"En 7 días",d_15:"En 15 días",d_30:"En 30 días",d_31:"Más de 30 días",p_0:"Hoy",p_3:"Últimos 3 días",p_7:"Esta semana",p_30:"Este mes",
  apply:"Ver resultados",reset:"Borrar todo",share:"Compartir la búsqueda",copied:"Enlace copiado ✓",
@@ -242,7 +243,7 @@ ar:{h1:"جميع الصفقات العمومية بالمغرب، <em>يجدها
  mk_alert:"🔔 إنشاء تنبيه",n_offres:n=>`${n} صفقة`,more:n=>`عرض المزيد (${n})`,none:"لا توجد صفقات بهذه الفلاتر.",clear:"مسح الفلاتر",
  s_pert:"الأكثر صلة",s_new:"الأحدث",s_dl:"الأجل الأقرب",s_mdesc:"المبلغ تنازلياً",s_masc:"المبلغ تصاعدياً",
  c_Travaux:"أشغال",c_Fournitures:"توريدات",c_Services:"خدمات",c_Autre:"أخرى",
- new:"جديد",closed:"مغلقة",tday:"اليوم",jm:n=>`ي-${n}`,dleft:n=>n===0?"اليوم":n===1?"غداً":`بعد ${n} أيام`,limit:"الأجل",why:"وُجدت حسب المعنى:",
+ new:"جديد",closed:"مغلقة",tday:"اليوم",jm:n=>`ي-${n}`,dleft:n=>n===0?"اليوم":n===1?"غداً":`بعد ${n} أيام`,limit:"الأجل",why:"وُجدت حسب المعنى:",closest:"لا توجد نتيجة مطابقة: هذه أقرب الصفقات من حيث المعنى.",
  f_ville:"المدينة",f_allv:"كل المدن",f_delai:"الأجل",f_pub:"تاريخ النشر",f_proc:"المسطرة",f_ach:"صاحب المشروع",f_ach_ph:"جماعة، إقليم، جامعة…",f_min:"أدنى مبلغ (درهم)",f_max:"أعلى مبلغ (درهم)",f_clos:"عرض الصفقات المغلقة أيضاً",
  d_1:"غداً على الأكثر",d_3:"خلال 3 أيام",d_7:"خلال 7 أيام",d_15:"خلال 15 يوماً",d_30:"خلال 30 يوماً",d_31:"أكثر من 30 يوماً",p_0:"اليوم",p_3:"آخر 3 أيام",p_7:"هذا الأسبوع",p_30:"هذا الشهر",
  apply:"عرض النتائج",reset:"مسح الكل",share:"مشاركة البحث",copied:"تم نسخ الرابط ✓",
@@ -290,15 +291,51 @@ const cat=c=>t("c_"+c)||c;
 const STOP=new Set("avec dans des du en et la le les leur un une par pour sur pas plus qui que ses son sont lot lots objet marche marches relatif relative cadre profit compte tous toute toutes the and for".split(" "));
 const stem=w=>w.length>4?w.replace(/(s|x)$/,""):w;
 const toks=s=>(fold(s).match(/[a-z0-9؀-ۿ]+/g)||[]).filter(w=>w.length>=3&&!STOP.has(w)&&!/^\d+$/.test(w));
-let VOC=[];const EXP={};
-function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
-function expand(w){if(EXP[w])return EXP[w];const m=new Map([[stem(w),1]]);const add=(x,s)=>{const k=stem(x);if((m.get(k)||0)<s)m.set(k,s)};const M2=(S&&S.mots)||{};
- const base=M2[w]?[w]:VOC.filter(v=>v!==w&&((w.length>=4&&v.startsWith(w))||(v.length>=4&&w.startsWith(v))||(w.length>=5&&lev1(w,v)))).slice(0,4);
- base.forEach(v=>{if(v!==w)add(v,.9);(M2[v]||[]).forEach(([n,s])=>{add(n,v===w?s:s*.9);n.split(" ").forEach(p=>p.length>3&&add(p,(v===w?s:s*.9)*.85))})});
+let VOC=[],VP=[];const EXP={};
+// prononciation simplifiée (français) : informatique = informatik, peintur = peinture, asenissement = assainissement
+function phon(w){w=fold(w);if(/[\u0600-\u06ff]/.test(w))return w;
+ w=w.replace(/que$/,"k").replace(/qu/g,"k").replace(/ck/g,"k").replace(/c(?=[aouklrt]|$)/g,"k").replace(/ç/g,"s").replace(/c(?=[eiy])/g,"s").replace(/ph/g,"f").replace(/th/g,"t").replace(/gu(?=[ei])/g,"g")
+  .replace(/eaux?|aux?/g,"o").replace(/ai|ei/g,"e").replace(/y/g,"i").replace(/(?<!c)h/g,"").replace(/z/g,"s").replace(/(.)\1+/g,"$1")
+  .replace(/(es|e|s|x|t|d)$/,"");return w.length>=3?w:fold(w)}
+const tri=w=>{const s=` ${w} `,g=new Set();for(let i=0;i<s.length-2;i++)g.add(s.slice(i,i+3));return g};
+const dice=(a,b)=>{let n=0;for(const x of a)if(b.has(x))n++;return 2*n/(a.size+b.size||1)};
+function lev(a,b,max=2){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return max+1;p=c}return p[b.length]}
+function near(w){const pw=phon(w),tw=tri(pw),out=[];
+ for(let i=0;i<VOC.length;i++){const v=VOC[i];if(v===w)continue;const pv=VP[i];let s=0;
+  if(pv===pw)s=.97;else if(pw.length>=4&&(pv.startsWith(pw)||pw.startsWith(pv))&&Math.min(pv.length,pw.length)>=4)s=.88;
+  else if(pw.length>=5&&lev(pw,pv)<=(pw.length>=8?2:1))s=.9;else{const d=dice(tw,tri(pv));if(d>=.72)s=d*.95}
+  if(s)out.push([v,s])}
+ return out.sort((a,b)=>b[1]-a[1]).slice(0,5)}
+function expand(w){if(EXP[w])return EXP[w];const m=new Map([[stem(w),1],["~"+phon(w),1]]);const add=(x,s)=>{const k=stem(x);if((m.get(k)||0)<s)m.set(k,s)};const M2=(S&&S.mots)||{};
+ const base=M2[w]?[[w,1],...near(w).filter(([,s])=>s>=.9)]:near(w);
+ base.forEach(([v,bs])=>{if(v!==w)add(v,bs);(M2[v]||[]).forEach(([n,s])=>{add(n,s*bs);n.split(" ").forEach(p=>p.length>3&&add(p,s*bs*.85))})});
  return EXP[w]=[...m.entries()]}
 function sem(o,q){const qt=[...new Set(toks(q))];if(!qt.length)return{score:1,n:1,need:1,why:[]};let score=0,n=0;const why=new Set();
- for(const w of qt){let best=0,bw="";for(const[x,s]of expand(w)){if(o._t.has(x)){const v=s*((S&&S.idf&&S.idf[x])||1.5);if(v>best){best=v;bw=x}}}if(best>0){score+=best;n++;if(stem(w)!==bw)why.add(bw)}}
+ for(const w of qt){let best=0,bw="";for(const[x,s]of expand(w)){const hit=x[0]==="~"?o._p.has(x.slice(1)):o._t.has(x);if(hit){const v=s*((S&&S.idf&&S.idf[x])||1.5);if(v>best){best=v;bw=x[0]==="~"?"":x}}}if(best>0){score+=best;n++;if(bw&&stem(w)!==bw)why.add(bw)}}
  return{score,n,need:qt.length,why:[...why]}}
+
+// ================================================================ recherche vectorielle (type RAG) : la requête devient un vecteur,
+// chaque offre a son vecteur (calculé chaque matin par le modèle IA) ; on classe tout par proximité de sens.
+let VX=null;const QC=new Map();
+function b64i8(s){const b=atob(s),a=new Int8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i)<<24>>24;return a}
+function loadVX(x){if(!x||!x.ov)return null;const dim=x.dim,ov=b64i8(x.ov),wv=b64i8(x.wv),oi={},wi={};x.ids.forEach((id,i)=>oi[id]=i);x.mots.forEach((w,i)=>wi[w]=i);
+ return{dim,ov,wv,oi,wi,phr:x.mots.filter(w=>w.includes(" ")).sort((a,b)=>b.length-a.length)}}
+function addRow(acc,M,r,w){const d=VX.dim,o=r*d;for(let k=0;k<d;k++)acc[k]+=M[o+k]*w}
+function qvec(q){if(!VX)return null;const acc=new Float32Array(VX.dim);let used=0;const fq=fold(q);
+ for(const p of VX.phr)if(fq.includes(p)){addRow(acc,VX.wv,VX.wi[p],2);used++}
+ for(const w of new Set(toks(q))){const idf=(S&&S.idf&&S.idf[w])||2;
+  if(w in VX.wi){addRow(acc,VX.wv,VX.wi[w],idf);used++;continue}
+  const n=near(w).filter(([v,s])=>s>=.8&&v in VX.wi)[0];if(n){addRow(acc,VX.wv,VX.wi[n[0]],idf*n[1]);used++}}
+ if(!used)return null;let nn=0;for(const x of acc)nn+=x*x;nn=Math.sqrt(nn)||1;for(let k=0;k<acc.length;k++)acc[k]/=nn*127;return acc}
+function dense(qv,id){const r=VX.oi[id];if(r==null)return 0;const d=VX.dim,o=r*d;let s=0;for(let k=0;k<d;k++)s+=qv[k]*VX.ov[o+k];return s/127}
+function qscores(q){if(QC.has(q))return QC.get(q);const qv=qvec(q);const res=new Map();
+ const lex=D.offres.map(o=>sem(o,q)),lmax=Math.max(1e-9,...lex.map(r=>r.n?r.score:0));
+ const dn=D.offres.map(o=>qv?Math.max(0,dense(qv,o.id)):0),dmax=Math.max(0,...dn);
+ let kept=0;D.offres.forEach((o,i)=>{const r=lex[i],l=r.n?r.score/lmax:0,d=dn[i];
+  const h=qv?.6*d+.4*l:l;const keep=(r.n>=(r.need<=3?1:Math.ceil(r.need/3)))||(qv&&d>=Math.max(.42,dmax*.82));if(keep)kept++;
+  res.set(o.id,{keep,score:h,pct:Math.min(99,Math.round(100*(qv?Math.max(d,l*.9):l))),why:r.why,n:r.n})});
+ res.closest=false;if(!kept){[...res.entries()].sort((a,b)=>b[1].score-a[1].score).slice(0,10).forEach(([,v])=>{if(v.score>0)v.keep=true});res.closest=true}
+ QC.set(q,res);return res}
 
 // ================================================================ filtres
 function toHash(f){const p=new URLSearchParams();for(const[k,v]of Object.entries(f))if(v!==DEF[k]&&v!=="")p.set(k,v===true?"1":v===false?"0":v);return p.toString()}
@@ -306,7 +343,7 @@ function fromHash(){const p=new URLSearchParams(location.hash.slice(1));const f=
 const iaOn=f=>f.ia!==false&&f.ia!=="0";
 function match(o,f){const j=days(o);
  if(!f.clos&&j!=null&&j<0)return false;if(f.cat&&o.categorie!==f.cat)return false;if(f.ville&&o.ville!==f.ville)return false;if(f.proc&&o.procedure!==f.proc)return false;
- if(f.q){if(iaOn(f)){const r=sem(o,f.q);o._s=r;if(!r.n||r.n<(r.need<=3?1:Math.ceil(r.need/3)))return false}else{o._s=null;const x=fold(o.objet+" "+o.acheteur+" "+o.reference+" "+o.lieu);if(!fold(f.q).split(/[\s,]+/).filter(Boolean).every(w=>x.includes(w)))return false}}else o._s=null;
+ if(f.q){if(iaOn(f)){const r=qscores(f.q).get(o.id);o._s=r;if(!r||!r.keep)return false}else{o._s=null;const x=fold(o.objet+" "+o.acheteur+" "+o.reference+" "+o.lieu);if(!fold(f.q).split(/[\s,]+/).filter(Boolean).every(w=>x.includes(w)))return false}}else o._s=null;
  if(f.ach&&!fold(o.acheteur).includes(fold(f.ach)))return false;
  if(f.delai){if(j==null)return false;if(f.delai==="31+"){if(j<=30)return false}else if(j>+f.delai)return false}
  if(f.pub!==""){const a=ago(o.publie||o.vu_le.slice(0,10));if(a==null||a>+f.pub)return false}
@@ -323,12 +360,12 @@ function chips(){const op=openOffers();const n=nAdv();
  +`<button class="chip u" data-ch="u3" aria-pressed="${F.delai==="3"}">${t("u3")}</button><button class="chip" data-ch="today" aria-pressed="${F.pub==="0"}">${t("today")}</button>`}
 function pill(o){const j=days(o);if(j!=null&&j<0)return `<span class="pill">${t("closed")}</span>`;if(j!=null&&j<=3)return `<span class="pill u">${j===0?t("tday"):t("jm",j)}</span>`;if(isNew(o))return `<span class="pill n">${t("new")}</span>`;return j!=null?`<span class="pill">${t("jm",j)}</span>`:""}
 function card(o){
- return `<li class="card" style="--c:${CCOL[o.categorie]||CCOL.Autre}" data-id="${esc(o.id)}" tabindex="0" role="button"><div class="h"><h3>${esc(o.objet)}</h3>${pill(o)}</div>
+ return `<li class="card" style="--c:${CCOL[o.categorie]||CCOL.Autre}" data-id="${esc(o.id)}" tabindex="0" role="button"><div class="h"><h3>${esc(o.objet)}</h3>${o._s&&F.q?`<span class="pill m" title="Correspondance">🎯 ${o._s.pct} %</span>`:pill(o)}</div>
  <div class="meta">${esc(o.acheteur)} · 📍 ${esc(o.ville)}</div>${o._s&&o._s.why.length?`<div class="why">🧠 ${t("why")} ${o._s.why.slice(0,4).map(esc).join(", ")}</div>`:""}
  <div class="foot"><span>${esc(cat(o.categorie))}${o.estimation?` · <b class="num">${dh(o.estimation)}</b>`:""}</span><span>${t("limit")} <b class="num">${o.date_limite?fdate(o.date_limite):"—"}</b></span></div></li>`}
-function list(){const r=sorted(D.offres.filter(o=>match(o,F)));
+function list(){const r=sorted(D.offres.filter(o=>match(o,F)));const near1=F.q&&iaOn(F)&&qscores(F.q).closest;
  $("cnt").textContent=t("n_offres",nf(r.length));
- $("list").innerHTML=r.length?r.slice(0,shown).map(card).join(""):`<li class="empty">${t("none")}<br><button class="btn" style="margin-top:12px" data-clear>${t("clear")}</button></li>`;
+ $("list").innerHTML=r.length?(near1?`<li class="closest">${t("closest")}</li>`:"")+r.slice(0,shown).map(card).join(""):`<li class="empty">${t("none")}<br><button class="btn" style="margin-top:12px" data-clear>${t("clear")}</button></li>`;
  $("more").hidden=r.length<=shown;$("more").textContent=t("more",nf(r.length-shown));
  try{history.replaceState(null,"","#"+toHash(F))}catch(e){}}
 function apply(){shown=30;chips();list()}
@@ -450,9 +487,9 @@ $("instx").onclick=()=>{$("inst").hidden=true;try{localStorage.setItem("am-inst"
 
 // ================================================================ chargement
 lang(L);
-Promise.all([fetch("data/offres.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("data/semantique.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,s])=>{
- D=d;S=s;D.offres.forEach(o=>o._t=new Set(toks(o.objet+" "+o.acheteur+" "+o.ville+" "+o.categorie+" "+o.lieu).map(stem)));
- VOC=[...new Set([...(S?Object.keys(S.mots):[]),...(S&&S.idf?Object.keys(S.idf):[]),...D.offres.flatMap(o=>toks(o.objet+" "+o.acheteur))])];
+Promise.all([fetch("data/offres.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("data/semantique.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null),fetch("data/vecteurs.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,s,v])=>{
+ D=d;S=s;try{VX=loadVX(v)}catch(e){VX=null}QC.clear();D.offres.forEach(o=>{const k=toks(o.objet+" "+o.acheteur+" "+o.ville+" "+o.categorie+" "+o.lieu);o._t=new Set(k.map(stem));o._p=new Set(k.map(phon))});
+ VOC=[...new Set([...(S?Object.keys(S.mots):[]),...(S&&S.idf?Object.keys(S.idf):[]),...D.offres.flatMap(o=>toks(o.objet+" "+o.acheteur))])];VP=VOC.map(phon);
  $("demo").hidden=!d.demo;$("err").hidden=!d.erreur;
  F=fromHash();$("q").value=F.q;$("ia").setAttribute("aria-pressed",String(iaOn(F)));
  lang(L)}).catch(()=>{$("list").innerHTML=`<li class="empty">—</li>`});

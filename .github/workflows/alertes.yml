@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html admin.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
-          cp data/offres.json data/messages.json data/semantique.json _site/data/
+          cp data/offres.json data/messages.json data/semantique.json data/vecteurs.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
