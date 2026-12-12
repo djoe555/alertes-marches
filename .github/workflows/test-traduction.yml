@@ -8,8 +8,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sS -i https://models.github.ai/inference/chat/completions \
-            -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" \
-            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Traduis en anglais : Travaux de voirie"}]}' | head -c 1500
+          echo "== catalogue"; curl -sS -L https://models.github.ai/catalog/models -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" | head -c 600; echo
+          for m in openai/gpt-4.1-mini openai/gpt-4o-mini; do for v in 2022-11-28 2026-03-10; do
+          echo "== $m $v"; curl -sS -L -i -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: $v" -H "Content-Type: application/json" \
+            -d "{\"model\":\"$m\",\"messages\":[{\"role\":\"user\",\"content\":\"Translate to English: Travaux de voirie\"}]}" | head -c 700; echo; done; done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
