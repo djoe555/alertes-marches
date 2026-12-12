@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: write
-  models: read      # traduction des titres (GitHub Models, sans secret)
   pages: write
   id-token: write
 
@@ -53,11 +52,20 @@ jobs:
           WHATSAPP_TEMPLATE: ${{ secrets.WHATSAPP_TEMPLATE }}
           WHATSAPP_LANG: ${{ secrets.WHATSAPP_LANG }}
         run: python alertes.py
+      - uses: actions/cache@v4   # modèles de traduction libres (Argos Translate) et paquets
+        with:
+          path: |
+            ~/.local/share/argos-translate
+            ~/.cache/pip
+          key: argos-fr-en-es-ar-v1
       - name: Traduction des titres (anglais, espagnol, arabe)
         continue-on-error: true
+        timeout-minutes: 15
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python traduire.py
+          TRAD_MINUTES: "8"
+        run: |
+          pip install -q argostranslate
+          python traduire.py
       - name: Enregistrer les données
         run: |
           git config user.name "alertes-bot"
