@@ -153,6 +153,11 @@ function trouve_(id) {
 
 // ------------------------------------------------------------------ demandes depuis l'appli (POST)
 function doPost(e) {
+  try { return traiter_(e); }
+  catch (err) { console.error(err && err.stack || err); return json_({ ok: false, err: "serveur", detail: String(err && err.message || err) }); }
+}
+
+function traiter_(e) {
   let d = {};
   try { d = JSON.parse(e.postData.contents || "{}"); } catch (err) { return json_({ ok: false, err: "json" }); }
 
