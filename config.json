@@ -1,6 +1,6 @@
 {
   "source": {
-    "actif": false,
+    "actif": true,
     "pourquoi_inactif": "Le portail bloque les accès automatiques depuis des serveurs (HTTP 433). Demande d'autorisation envoyée à la TGR.",
     "pages_max": 60,
     "pause_secondes": 5
