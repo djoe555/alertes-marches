@@ -67,9 +67,59 @@ def labelled(text: str, names: list[str]) -> str:
     return ""
 
 
+MOIS = {"jan": 1, "janv": 1, "feb": 2, "fev": 2, "fév": 2, "mar": 3, "mars": 3, "apr": 4, "avr": 4, "may": 5, "mai": 5, "jun": 6, "juin": 6,
+        "jul": 7, "juil": 7, "aug": 8, "aou": 8, "aoû": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12, "déc": 12}
+CARD_LABELS = ["Référence", "Objet", "Détail", "Estimation TTC (en DH)", "Caution provisoire (en DH)", "Acheteur public",
+               "Date limite de remise des plis", "Lieu d'exécution", "Date de publication", "Catégorie"]
+
+
+def parse_cards(soup) -> list[dict]:
+    """Mise en page actuelle du portail : une carte « tender_item » par consultation."""
+    out, seen = [], set()
+    for item in soup.select("div.tender_item"):
+        box = item.find_parent("div", onclick=True) or item
+        m = re.search(r"refConsultation=(\d+)&(?:amp;)?orgAcronyme=([\w-]+)", str(box.get("onclick") or "") + str(box))
+        if not m:
+            continue
+        ref_id, org = m.group(1), m.group(2)
+        key = f"{org}:{ref_id}"
+        if key in seen:
+            continue
+        seen.add(key)
+        text = clean(box.get_text(" "))
+        pat = "|".join(re.escape(l) for l in CARD_LABELS)
+        champs = {}
+        for mm in re.finditer(rf"({pat})\s*:?\s*(.*?)(?=(?<!\S)(?:{pat})(?!\w)|$)", text):
+            champs.setdefault(mm.group(1), clean(mm.group(2).replace("...", " ")))
+        proc = box.select_one(".verticalText [title]")
+        dl = ""
+        d = re.search(r"(\d{1,2})\s+([A-Za-zéûÉ]{3,5})\.?\s+(\d{4})\s+(\d{1,2}:\d{2})", champs.get("Date limite de remise des plis", ""))
+        if d and MOIS.get(d.group(2).lower()):
+            dl = f"{int(d.group(1)):02d}/{MOIS[d.group(2).lower()]:02d}/{d.group(3)} {d.group(4)}"
+        lieu = champs.get("Lieu d'exécution", "")
+        t = lieu.split()
+        for k in range(1, len(t)):  # le portail répète le lieu : version courte puis liste complète
+            if " ".join(t[k:]).replace(",", "").startswith(" ".join(t[:k]).replace(",", "")):
+                lieu = " ".join(t[k:]); break
+        lieu = lieu[:200]
+        out.append({
+            "reference": champs.get("Référence", ""), "objet": champs.get("Objet", "")[:400],
+            "acheteur": champs.get("Acheteur public", ""), "lieu": lieu, "categorie": champs.get("Catégorie", ""),
+            "procedure": proc.get("title", "").strip() if proc else "",
+            "estimation": champs.get("Estimation TTC (en DH)", ""), "caution": champs.get("Caution provisoire (en DH)", ""),
+            "publie": champs.get("Date de publication", ""), "date_limite": dl,
+            "id": key, "ref_id": ref_id, "org": org,
+            "url": f"{BASE.rstrip('/')}/index.php?page=entreprise.EntrepriseDetailsConsultation&refConsultation={ref_id}&orgAcronyme={org}",
+            "texte": text[:1500]})
+    return out
+
+
 def parse_results(html: str) -> list[dict]:
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, "html.parser")
+    cartes = parse_cards(soup)
+    if cartes:
+        return cartes
     out, seen = [], set()
     for a in soup.find_all("a", href=re.compile(r"EntrepriseDetailsConsultation", re.I)):
         href = urljoin(BASE, a["href"])
@@ -163,11 +213,24 @@ def fetch_real() -> tuple[list[dict], dict]:
     pause = CFG["source"].get("pause_secondes", 5)
     info = {"pages": 0, "taille_page": None}
 
+    # on respecte robots.txt : si le portail interdit la page aux robots, on s'arrête
+    from urllib.robotparser import RobotFileParser
+    try:
+        rb = s.get(urljoin(BASE, "robots.txt"), timeout=30)
+        if rb.status_code == 200:
+            rp = RobotFileParser()
+            rp.parse(rb.text.splitlines())
+            if not rp.can_fetch(UA, LIST_URL):
+                raise RuntimeError("robots.txt du portail interdit cette page aux robots : collecte arrêtée")
+    except RuntimeError:
+        raise
+    except Exception:
+        pass
     r = s.get(LIST_URL, timeout=60)
+    if r.status_code in (403, 429, 433):  # accès refusé : on n'insiste pas
+        raise RuntimeError(f"Le portail refuse l'accès automatique (HTTP {r.status_code}) : collecte arrêtée")
     r.raise_for_status()
     html = r.text
-    (DATA / "debug").mkdir(parents=True, exist_ok=True)
-    (DATA / "debug" / "page1.html").write_text(html, encoding="utf-8")
     soup = BeautifulSoup(html, "html.parser")
 
     sel = page_size_select(soup)
