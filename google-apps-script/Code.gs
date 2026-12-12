@@ -210,6 +210,8 @@ function notifieAdmin_(id, canal, contact, nom, filtres) {
 
 // ------------------------------------------------------------------ approbation, refus, liste (GET)
 function doGet(e) {
+  // L'appli envoie ses requêtes en GET (?d=<json>) : plus fiable que POST depuis certains navigateurs.
+  if (e.parameter.d) return doPost({ postData: { contents: e.parameter.d } });
   const a = e.parameter.action;
   if (a === "abonnes") {
     if (e.parameter.token !== prop("TOKEN", "")) return json_({ ok: false, err: "token" });

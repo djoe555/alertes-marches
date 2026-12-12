@@ -527,8 +527,8 @@ $("p-alertes").onclick=e=>{if(e.target.id==="na_ok")return newAlert();
  const ab=e.target.closest("[data-ask]");if(ab){const i=+ab.dataset.ask,canal=document.querySelector(`input[name=c${i}]:checked`).value,c=$("pc"+i).value.trim(),out=$("po"+i);
   const ok=canal==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c):c.replace(/\D/g,"").length>=9;if(!ok){out.textContent=canal==="email"?t("p_bad_mail"):t("p_bad_tel");return}
   const P=D.premium||{},al=ALERTS[i];
-  if(P.endpoint){ab.disabled=true;fetch(P.endpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"demande",canal,contact:c,nom:al.nom,filtres:toHash(al.f),langue:L})})
-   .then(()=>{out.innerHTML=t("p_done",esc(c));al.demande={canal,contact:c,le:new Date().toISOString()};saveA()}).catch(()=>{out.textContent=t("p_fail");ab.disabled=false});return}
+  if(P.endpoint){ab.disabled=true;fetch(P.endpoint+"?d="+encodeURIComponent(JSON.stringify({action:"demande",canal,contact:c,nom:al.nom,filtres:toHash(al.f),langue:L})),{credentials:"omit"}).then(r=>r.json())
+   .then(r=>{if(!r.ok){out.textContent=t(r.err==="contact"?(canal==="email"?"p_bad_mail":"p_bad_tel"):"p_fail");ab.disabled=false;return}out.innerHTML=t("p_done",esc(c));al.demande={canal,contact:c,le:new Date().toISOString()};saveA()}).catch(()=>{out.textContent=t("p_fail");ab.disabled=false});return}
   const r=demande(i,canal,c);if(r.href){window.open(r.href,"_blank","noopener");out.innerHTML=t("p_sent",esc(c))}else{out.innerHTML=`${t("p_code")}<code>${esc(r.ligne)}</code>`;navigator.clipboard&&navigator.clipboard.writeText(r.ligne).catch(()=>{})}return}
  const b=e.target.closest("[data-open],[data-del],[data-lu],[data-sent]");if(!b)return;
  if(b.dataset.open!=null){F={...DEF,...ALERTS[+b.dataset.open].f};$("q").value=F.q;$("ia").setAttribute("aria-pressed",String(iaOn(F)));sortOpts();tab("offres");apply()}
@@ -554,7 +554,7 @@ const g=k=>(G[L]||G.fr)[k];
 let SESSION=null;try{SESSION=JSON.parse(localStorage.getItem("am-session")||"null")}catch(e){}
 let gMail="",gMode="c";
 const api=d=>{const u=(D&&D.premium&&D.premium.endpoint)||"";if(!u)return Promise.resolve(null);
- return fetch(u,{method:"POST",body:JSON.stringify({...d,langue:L})}).then(r=>r.json())};
+ return fetch(u+"?d="+encodeURIComponent(JSON.stringify({...d,langue:L})),{credentials:"omit"}).then(r=>r.json())};
 function gateText(){const x=G[L]||G.fr;
  $("g_t").textContent=x.t;$("g_s").textContent=x.s;$("g_tc").textContent=x.tc;$("g_tl").textContent=x.tl;$("g_ln").textContent=x.n;$("g_le").textContent=x.e;$("g_lm").textContent=x.m;$("g_lm2").textContent=x.m;$("g_lt").textContent=x.tel;$("g_lc").textContent=x.c;
  $("g_b1").textContent=x.b1;$("g_b2").textContent=x.b2;$("g_b3").textContent=x.b3;$("g_back").textContent=x.back;$("g_again").textContent=x.again;$("g_f").textContent=x.f;$("glang").value=L;

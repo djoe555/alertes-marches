@@ -82,7 +82,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const APP="./";
 let EP="",JETON=null,DATA=null,TAB="att",MAIL="";
 try{JETON=sessionStorage.getItem("am-admin")}catch(e){}
-const api=d=>fetch(EP,{method:"POST",body:JSON.stringify(d)}).then(r=>r.json());
+const api=d=>fetch(EP+"?d="+encodeURIComponent(JSON.stringify(d)),{credentials:"omit"}).then(r=>r.json());
 const fdate=s=>s?new Date(s).toLocaleDateString("fr-FR"):"—";
 const fdt=s=>s?new Date(s).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"—";
 const ERR={code:"Code incorrect.",trop:"Trop d'essais, réessaie dans 10 minutes.",session:"Session expirée, reconnecte-toi."};
