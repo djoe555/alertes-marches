@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  models: read      # traduction des titres (GitHub Models, sans secret)
   pages: write
   id-token: write
 
@@ -52,6 +53,11 @@ jobs:
           WHATSAPP_TEMPLATE: ${{ secrets.WHATSAPP_TEMPLATE }}
           WHATSAPP_LANG: ${{ secrets.WHATSAPP_LANG }}
         run: python alertes.py
+      - name: Traduction des titres (anglais, espagnol, arabe)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python traduire.py
       - name: Enregistrer les données
         run: |
           git config user.name "alertes-bot"

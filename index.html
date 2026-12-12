@@ -658,7 +658,7 @@ function gateText(){const x=G[L]||G.fr;
 function lock(on){document.body.classList.toggle("locked",on);$("gate").hidden=!on;for(const el of document.body.children)if(el.id!=="gate"&&el.tagName!=="SCRIPT"&&el.tagName!=="STYLE")el.inert=on;$("me").hidden=!SESSION;if(on)setTimeout(()=>($("g_fk").hidden?(gMode==="c"?$("g_nom"):$("g_mail2")):$("g_code")).focus(),60)}
 function gTab(m){gMode=m;$("g_tc").setAttribute("aria-selected",String(m==="c"));$("g_tl").setAttribute("aria-selected",String(m==="l"));$("g_fc").hidden=m!=="c";$("g_fl").hidden=m!=="l";$("g_e1").textContent=$("g_e2").textContent=""}
 function gStep(code){$("g_main").hidden=code;$("g_fk").hidden=!code;$("g_code").value="";$("g_e3").textContent="";gateText();if(code)$("g_code").focus()}
-function ouvrir(s){SESSION=s;try{localStorage.setItem("am-session",JSON.stringify(s))}catch(e){}lock(false);gateText()}
+function ouvrir(s){SESSION=s;try{localStorage.setItem("am-session",JSON.stringify(s))}catch(e){}lock(false);gateText();let r=null;try{r=sessionStorage.getItem("am-retour");sessionStorage.removeItem("am-retour")}catch(e){}if(r&&/^https?:/.test(r)&&r.split("#")[0]!==location.href.split("#")[0])location.href=r}
 const gErr=(el,k)=>{$(el).textContent=g("err")[k]||g("err").net};
 function busy(b,on){b.disabled=on;b.style.opacity=on?.6:1}
 $("g_tc").onclick=()=>gTab("c");$("g_tl").onclick=()=>gTab("l");
@@ -677,6 +677,7 @@ $("g_again").onclick=()=>{api({action:"connexion",email:gMail}).then(r=>{$("g_e3
 $("me").onclick=()=>tab("compte");const _oldMe=()=>{showSheet(`<h2 id="st">${esc(g("me"))}</h2><table class="kv"><tbody><tr><td>${esc(G[L].n)}</td><td>${esc(SESSION.nom)}</td></tr>${SESSION.entreprise?`<tr><td>${esc(G[L].e)}</td><td>${esc(SESSION.entreprise)}</td></tr>`:""}<tr><td>E-mail</td><td>${esc(SESSION.email)}</td></tr>${SESSION.tel?`<tr><td>WhatsApp</td><td>${esc(SESSION.tel)}</td></tr>`:""}</tbody></table><div class="grid2"><button class="btn full" id="logout">${esc(g("out"))}</button></div>`);
  $("logout").onclick=()=>{try{localStorage.removeItem("am-session")}catch(e){}SESSION=null;close();gTab("l");gStep(false);lock(true);gateText()}};
 if(!SESSION){document.body.classList.add("locked");$("gate").hidden=false}
+if(!SESSION&&(H0==="#inscription"||H0==="#connexion"))setTimeout(()=>{gTab(H0==="#inscription"?"c":"l");gateText()},0);
 let ABOS=[];
 const vus=()=>{try{return JSON.parse(localStorage.getItem("am-notif")||"{}")}catch(e){return{}}};
 // bandeau en haut : reste affiché tant que le client n'a pas touché OK
@@ -707,7 +708,7 @@ Promise.all([fetch("data/offres.json",{cache:"no-cache"}).then(r=>{if(!r.ok)thro
  VOC=[...new Set([...(S?Object.keys(S.mots):[]),...(S&&S.idf?Object.keys(S.idf):[]),...D.offres.flatMap(o=>toks(o.objet+" "+o.acheteur))])];VP=VOC.map(phon);
  $("demo").hidden=!d.demo;$("err").hidden=!d.erreur;
  F=fromHash();$("q").value=F.q;$("ia").setAttribute("aria-pressed",String(iaOn(F)));
- lang(L);favBadge();let st="accueil";try{st=H0==="#alertes"?"alertes":H0==="#premium"?"premium":H0.length>1?"offres":(sessionStorage.getItem("am-tab")||"accueil")}catch(e){}tab(PAGES.includes(st)?st:"accueil");checkSession()}).catch(()=>{$("list").innerHTML=`<li class="empty">—</li>`;checkSession()});
+ lang(L);favBadge();let st="accueil";try{st=H0==="#alertes"?"alertes":H0==="#premium"?"premium":/^#(inscription|connexion)$/.test(H0)?"accueil":H0.length>1?"offres":(sessionStorage.getItem("am-tab")||"accueil")}catch(e){}tab(PAGES.includes(st)?st:"accueil");checkSession()}).catch(()=>{$("list").innerHTML=`<li class="empty">—</li>`;checkSession()});
 }
 </script>
 </body>
