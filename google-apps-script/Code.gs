@@ -69,15 +69,15 @@ const TXT_CODE = {
 
 function envoyerCode_(email, langue, destinataire) {
   const cache = CacheService.getScriptCache();
-  const essais = Number(cache.get("n:" + email) || 0);
-  if (essais >= 5) return false;  // 5 codes par heure au plus
-  cache.put("n:" + email, String(essais + 1), 3600);
+  const essais = Number(cache.get("n2:" + email) || 0);
+  if (essais >= 5) return false;  // 5 codes envoyés par heure au plus
   const code = String(Math.floor(100000 + Math.random() * 900000));
   cache.put("c:" + email, hash_(code), 600);
   cache.remove("f:" + email);
   const t = TXT_CODE[langue] || TXT_CODE.fr;
   MailApp.sendEmail({ to: destinataire || email, subject: `${code} – ${t[0]}`, body: t[1](code), name: "Alertes Marchés",
     htmlBody: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto"><div style="background:#12325b;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:bold">Alertes Marchés</div><div style="border:1px solid #e3e7ee;border-top:0;padding:24px;border-radius:0 0 12px 12px;text-align:center"><p style="color:#5d6878">${t[0]}</p><div style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#12325b">${code}</div><p style="color:#5d6878;font-size:13px">${t[1]("").split("\n")[1]}</p></div></div>` });
+  cache.put("n2:" + email, String(essais + 1), 3600);  // ne compte que les codes réellement envoyés
   return true;
 }
 
@@ -97,13 +97,15 @@ function comptesPost_(d) {
           MailApp.sendEmail({ to: prop("ADMIN_EMAIL", Session.getEffectiveUser().getEmail()), subject: `👤 Nouveau compte – ${nom}`, name: "Alertes Marchés",
             body: `${nom}${d.entreprise ? " (" + d.entreprise + ")" : ""}\n${email}${d.tel ? "\n" + d.tel : ""}` });
       }
-      return json_({ ok: envoyerCode_(email, langue), err: "trop" });
+      const ok = envoyerCode_(email, langue);
+      return json_(ok ? { ok } : { ok, err: "trop" });
     }
     if (d.action === "connexion") {
       const c = compte_(email);
       if (!c) return json_({ ok: false, err: "inconnu" });
       if (c.vals[7] === "Bloqué") return json_({ ok: false, err: "bloque" });
-      return json_({ ok: envoyerCode_(email, langue), err: "trop" });
+      const ok = envoyerCode_(email, langue);
+      return json_(ok ? { ok } : { ok, err: "trop" });
     }
     if (d.action === "verifier") {
       const cache = CacheService.getScriptCache();
@@ -340,4 +342,9 @@ function installer() {
   if (!prop("DUREE_JOURS", "")) P().setProperty("DUREE_JOURS", "30");
   if (!prop("ADMIN_EMAIL", "")) P().setProperty("ADMIN_EMAIL", Session.getEffectiveUser().getEmail());
   Logger.log("Prêt. TOKEN = " + prop("TOKEN") + "  (à copier dans le secret GitHub APPS_SCRIPT_TOKEN)");
+}
+
+// Lance cette fonction une fois pour autoriser l'envoi d'e-mails.
+function testerEmail() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Test Alertes Marchés", "Les e-mails fonctionnent ✅");
 }
