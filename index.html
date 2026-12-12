@@ -68,6 +68,7 @@ a{color:var(--navy2)}
 </style>
 <header class="top"><div class="wrap"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#12325b"/><rect x="10" y="8" width="14" height="18" rx="2" fill="#fff"/><rect x="13" y="12.5" width="8" height="1.8" rx=".9" fill="#12325b"/><rect x="13" y="16.5" width="8" height="1.8" rx=".9" fill="#12325b"/><rect x="13" y="20.5" width="5" height="1.8" rx=".9" fill="#12325b"/><circle cx="24.5" cy="9.5" r="4.2" fill="#d4a017" stroke="#12325b" stroke-width="1.6"/></svg><b>Alertes <span>Marchés</span></b></a>
 <span class="topr"><button class="me" id="me" hidden></button><select class="lang" id="lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="ar">العربية</option></select></span></div></header>
+<div id="notif" class="notif" role="alert" hidden></div>
 <div class="install" id="inst" hidden><div class="wrap"><span id="instt"></span><button class="btn p" id="instb" hidden data-t="install"></button><button class="x" id="instx" aria-label="×">×</button></div></div>
 <div class="note" id="demo" hidden><div class="wrap" data-t="demo"></div></div>
 <div class="note err" id="err" hidden><div class="wrap" data-t="err"></div></div>
@@ -158,6 +159,14 @@ html[dir=rtl] .sbox{padding:4px 14px 4px 4px}
 .sim{list-style:none;margin:6px 0 0;padding:0}.sim li{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.sim li span{display:block;font-size:12.5px;color:var(--muted)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.fgrid .full{grid-column:1/-1}
 .ck{flex-direction:row!important;align-items:center;gap:10px;color:var(--ink)!important;font-size:15px!important;min-height:44px}.ck input{width:22px!important;min-height:22px!important;accent-color:var(--navy)}
+.notif{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#0f7b4f,#0b5e3c);color:#fff;box-shadow:0 6px 20px rgba(15,123,79,.3);animation:nd .35s ease-out}
+.notif .wrap{display:flex;gap:12px;align-items:center;padding-top:12px;padding-bottom:12px}
+.notif i{font-style:normal;font-size:28px}.notif b{display:block;font-size:15.5px}.notif span{font-size:13.5px;color:#d5f0e3}
+.notif button{margin-inline-start:auto;flex:none;min-width:64px;min-height:44px;border:0;border-radius:12px;background:#fff;color:#0b5e3c;font-weight:700;font-size:15px;cursor:pointer}
+.notif.no{background:linear-gradient(135deg,#8a5a00,#6b4500)}.notif.no button{color:#6b4500}
+@keyframes nd{from{transform:translateY(-100%)}to{transform:none}}
+.stat{font-style:normal;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:#eef1f5;color:var(--muted)}
+.stat.ok{background:#e3f4ec;color:var(--green)}.stat.wait{background:#fdf3dc;color:var(--gold)}
 body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .bnav{position:fixed;inset-inline:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(13,27,46,.06)}
 .bnav .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;border-radius:12px}
@@ -347,16 +356,16 @@ ar:{h1:"جميع الصفقات العمومية بالمغرب، <em>يجدها
  foot:"المصدر: الإعلانات المنشورة على بوابة الصفقات العمومية بالمغرب (marchespublics.gov.ma). تحقق دائماً من الملف الرسمي. تبقى تنبيهاتك على هاتفك.",
  m_hi:(n,d)=>`السلام عليكم 👋 تنبيهات «${n}» – ${d}`,m_new:n=>`🆕 ${n} صفقة جديدة:`,m_rap:"⏳ تذكير – الأجل قريب:",m_nothing:n=>`السلام عليكم 👋 لا جديد اليوم في «${n}».`,m_more:n=>`… و${n} أخرى في التطبيق.`,m_end:"مهتم؟ أجبني هنا 👇",m_tom:"غداً",m_in:n=>`بعد ${n} أيام`,m_est:"التقدير",m_dl:"الأجل",m_left:n=>`(${n} ي)`}};
 // textes du menu du bas et des pages Accueil, Favoris, Compte
-Object.assign(T.fr,{n_home:"Accueil",n_offres:"Offres",n_alertes:"Alertes",n_favs:"Favoris",n_compte:"Compte",hello:n=>`Bonjour ${n} 👋`,h_search:"Rechercher une offre…",h_new:"🆕 Nouvelles aujourd'hui",h_soon:"⏰ Clôturent bientôt",h_cats:"Par catégorie",see_all:"Tout voir",h_none:"Rien pour l'instant.",
+Object.assign(T.fr,{nt_ok:(n,d)=>`Votre abonnement Premium est activé !`,nt_ok2:(n,d,c)=>`« ${n} » – alertes par ${c} jusqu'au ${d}.`,nt_no:"Demande Premium non retenue",nt_no2:n=>`« ${n} » – contactez-nous pour plus d'infos.`,ok:"OK",acc_abos:"Mes abonnements Premium",st_Actif:"Actif",st_wait:"En attente",st_Refusé:"Refusé",st_Terminé:"Terminé",n_home:"Accueil",n_offres:"Offres",n_alertes:"Alertes",n_favs:"Favoris",n_compte:"Compte",hello:n=>`Bonjour ${n} 👋`,h_search:"Rechercher une offre…",h_new:"🆕 Nouvelles aujourd'hui",h_soon:"⏰ Clôturent bientôt",h_cats:"Par catégorie",see_all:"Tout voir",h_none:"Rien pour l'instant.",
  prem_b:"Passez au Premium",prem_s:"Recevez vos alertes chaque matin par e-mail ou WhatsApp.",fav_add:"☆ Suivre",fav_on:"★ Suivie",fav_lead:"Les offres que vous suivez, de la date limite la plus proche à la plus lointaine.",fav_empty:"Aucune offre suivie. Touchez ☆ sur une offre pour la retrouver ici.",
  acc_alerts:"Mes alertes",acc_favs:"Mes favoris",acc_lang:"Langue",acc_prem:"Pack Premium",acc_install:"Installer l'appli",acc_help:"Aide et contact",acc_share:"Partager l'appli",acc_out:"Se déconnecter",acc_guest:"Invité"});
-Object.assign(T.en,{n_home:"Home",n_offres:"Tenders",n_alertes:"Alerts",n_favs:"Saved",n_compte:"Account",hello:n=>`Hello ${n} 👋`,h_search:"Search for a tender…",h_new:"🆕 New today",h_soon:"⏰ Closing soon",h_cats:"By category",see_all:"See all",h_none:"Nothing yet.",
+Object.assign(T.en,{nt_ok:(n,d)=>`Your Premium subscription is active!`,nt_ok2:(n,d,c)=>`“${n}” – alerts by ${c} until ${d}.`,nt_no:"Premium request not accepted",nt_no2:n=>`“${n}” – contact us for more details.`,ok:"OK",acc_abos:"My Premium subscriptions",st_Actif:"Active",st_wait:"Pending",st_Refusé:"Declined",st_Terminé:"Ended",n_home:"Home",n_offres:"Tenders",n_alertes:"Alerts",n_favs:"Saved",n_compte:"Account",hello:n=>`Hello ${n} 👋`,h_search:"Search for a tender…",h_new:"🆕 New today",h_soon:"⏰ Closing soon",h_cats:"By category",see_all:"See all",h_none:"Nothing yet.",
  prem_b:"Go Premium",prem_s:"Get your alerts every morning by e-mail or WhatsApp.",fav_add:"☆ Save",fav_on:"★ Saved",fav_lead:"The tenders you follow, from the closest deadline to the latest.",fav_empty:"No saved tenders. Tap ☆ on a tender to find it here.",
  acc_alerts:"My alerts",acc_favs:"Saved tenders",acc_lang:"Language",acc_prem:"Premium plan",acc_install:"Install the app",acc_help:"Help and contact",acc_share:"Share the app",acc_out:"Sign out",acc_guest:"Guest"});
-Object.assign(T.es,{n_home:"Inicio",n_offres:"Licitaciones",n_alertes:"Alertas",n_favs:"Favoritos",n_compte:"Cuenta",hello:n=>`Hola ${n} 👋`,h_search:"Buscar una licitación…",h_new:"🆕 Nuevas hoy",h_soon:"⏰ Cierran pronto",h_cats:"Por categoría",see_all:"Ver todo",h_none:"Nada por ahora.",
+Object.assign(T.es,{nt_ok:(n,d)=>`¡Su suscripción Premium está activada!`,nt_ok2:(n,d,c)=>`«${n}» – alertas por ${c} hasta el ${d}.`,nt_no:"Solicitud Premium no aceptada",nt_no2:n=>`«${n}» – contáctenos para más información.`,ok:"OK",acc_abos:"Mis suscripciones Premium",st_Actif:"Activa",st_wait:"Pendiente",st_Refusé:"Rechazada",st_Terminé:"Terminada",n_home:"Inicio",n_offres:"Licitaciones",n_alertes:"Alertas",n_favs:"Favoritos",n_compte:"Cuenta",hello:n=>`Hola ${n} 👋`,h_search:"Buscar una licitación…",h_new:"🆕 Nuevas hoy",h_soon:"⏰ Cierran pronto",h_cats:"Por categoría",see_all:"Ver todo",h_none:"Nada por ahora.",
  prem_b:"Pásese a Premium",prem_s:"Reciba sus alertas cada mañana por e-mail o WhatsApp.",fav_add:"☆ Seguir",fav_on:"★ Seguida",fav_lead:"Las licitaciones que sigue, del plazo más cercano al más lejano.",fav_empty:"Ninguna licitación seguida. Toque ☆ en una licitación para encontrarla aquí.",
  acc_alerts:"Mis alertas",acc_favs:"Mis favoritos",acc_lang:"Idioma",acc_prem:"Pack Premium",acc_install:"Instalar la app",acc_help:"Ayuda y contacto",acc_share:"Compartir la app",acc_out:"Cerrar sesión",acc_guest:"Invitado"});
-Object.assign(T.ar,{n_home:"الرئيسية",n_offres:"الصفقات",n_alertes:"التنبيهات",n_favs:"المفضلة",n_compte:"حسابي",hello:n=>`مرحباً ${n} 👋`,h_search:"ابحث عن صفقة…",h_new:"🆕 جديدة اليوم",h_soon:"⏰ تُغلق قريباً",h_cats:"حسب الفئة",see_all:"عرض الكل",h_none:"لا شيء حالياً.",
+Object.assign(T.ar,{nt_ok:(n,d)=>`تم تفعيل اشتراكك بريميوم!`,nt_ok2:(n,d,c)=>`«${n}» – تنبيهات عبر ${c} حتى ${d}.`,nt_no:"لم يتم قبول طلب بريميوم",nt_no2:n=>`«${n}» – تواصل معنا لمزيد من المعلومات.`,ok:"حسناً",acc_abos:"اشتراكاتي بريميوم",st_Actif:"نشط",st_wait:"قيد الانتظار",st_Refusé:"مرفوض",st_Terminé:"منتهٍ",n_home:"الرئيسية",n_offres:"الصفقات",n_alertes:"التنبيهات",n_favs:"المفضلة",n_compte:"حسابي",hello:n=>`مرحباً ${n} 👋`,h_search:"ابحث عن صفقة…",h_new:"🆕 جديدة اليوم",h_soon:"⏰ تُغلق قريباً",h_cats:"حسب الفئة",see_all:"عرض الكل",h_none:"لا شيء حالياً.",
  prem_b:"اشترك في بريميوم",prem_s:"استقبل تنبيهاتك كل صباح عبر البريد أو واتساب.",fav_add:"☆ متابعة",fav_on:"★ متابَعة",fav_lead:"الصفقات التي تتابعها، من الأجل الأقرب إلى الأبعد.",fav_empty:"لا توجد صفقات متابَعة. اضغط ☆ على صفقة لتجدها هنا.",
  acc_alerts:"تنبيهاتي",acc_favs:"المفضلة",acc_lang:"اللغة",acc_prem:"باقة بريميوم",acc_install:"تثبيت التطبيق",acc_help:"المساعدة والتواصل",acc_share:"مشاركة التطبيق",acc_out:"تسجيل الخروج",acc_guest:"زائر"});
 const LOC={fr:"fr-FR",en:"en-GB",es:"es-ES",ar:"ar-MA"};
@@ -576,7 +585,8 @@ $("p-favoris").onclick=e=>{const c=e.target.closest("[data-id]");if(c)sheet(c.da
 function compte(){const s=SESSION||{},ini=(s.nom||"?").split(/\s+/).map(p=>p[0]).join("").slice(0,2).toUpperCase();
  const nA=ALERTS.length,nF=[...FAVS].length,inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  $("p-compte").innerHTML=`<div class="box acc"><div class="av">${esc(ini)}</div><div><b>${esc(s.nom||t("acc_guest"))}</b><span>${esc(s.email||"")}${s.entreprise?" · "+esc(s.entreprise):""}</span></div></div>
- <ul class="mlist"><li><button data-a="alertes"><i>🔔</i>${t("acc_alerts")}<em>${nA}</em></button></li><li><button data-a="favoris"><i>⭐</i>${t("acc_favs")}<em>${nF}</em></button></li><li><button data-a="premium"><i>💎</i>${t("acc_prem")}<em>›</em></button></li></ul>
+ ${ABOS.length?`<h3 style="margin:16px 4px 8px;font-size:15px">${t("acc_abos")}</h3><ul class="mlist">${ABOS.map(a=>`<li><button data-a="premium"><i>⭐</i>${esc(a.nom||"Premium")}<em><span class="stat ${a.statut==="Actif"?"ok":a.statut==="En attente"?"wait":""}">${esc(t(a.statut==="En attente"?"st_wait":"st_"+a.statut)||a.statut)}${a.statut==="Actif"&&a.fin?" · "+new Date(a.fin).toLocaleDateString(LOC[L]):""}</span></em></button></li>`).join("")}</ul>`:""}
+ <ul class="mlist" style="margin-top:12px"><li><button data-a="alertes"><i>🔔</i>${t("acc_alerts")}<em>${nA}</em></button></li><li><button data-a="favoris"><i>⭐</i>${t("acc_favs")}<em>${nF}</em></button></li><li><button data-a="premium"><i>💎</i>${t("acc_prem")}<em>›</em></button></li></ul>
  <ul class="mlist" style="margin-top:12px"><li><label><i>🌐</i>${t("acc_lang")}<select id="alang">${[["fr","Français"],["en","English"],["es","Español"],["ar","العربية"]].map(([v,l])=>`<option value="${v}"${v===L?" selected":""}>${l}</option>`).join("")}</select></label></li>
  ${inst?"":`<li><button data-a="install"><i>📲</i>${t("acc_install")}<em>›</em></button></li>`}<li><button data-a="share"><i>🔗</i>${t("acc_share")}<em>›</em></button></li>${D&&D.premium&&(D.premium.admin_email||D.premium.admin_whatsapp)?`<li><button data-a="help"><i>💬</i>${t("acc_help")}<em>›</em></button></li>`:""}</ul>
  <ul class="mlist" style="margin-top:12px"><li><button data-a="out" class="out"><i>↩︎</i>${t("acc_out")}</button></li></ul>`;
@@ -592,7 +602,7 @@ function stats(){const op=openOffers();
 function lang(l){L=T[l]?l:"fr";try{localStorage.setItem("am-lang",L)}catch(e){}
  document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";$("lang").value=L;
  document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=t(el.dataset.t));$("h1").innerHTML=t("h1");$("q").placeholder=t("ph");
- if(D){stats();sortOpts();apply();const c=cur();if(c==="alertes")alertes();if(c==="premium")premium();if(c==="accueil")accueil();if(c==="favoris")favoris();if(c==="compte")compte()}}
+ if(D){stats();sortOpts();apply();const c=cur();if(c==="alertes")alertes();if(c==="premium")premium();if(c==="accueil")accueil();if(c==="favoris")favoris();if(c==="compte")compte()}notif()}
 $("lang").onchange=()=>{lang($("lang").value);gateText()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 let deb;$("q").oninput=()=>{clearTimeout(deb);deb=setTimeout(()=>{F.q=$("q").value.trim();if(F.q&&F.sort==="new")F.sort="pert";if(!F.q&&F.sort==="pert")F.sort="new";$("sort").value=F.sort;apply()},250)};
@@ -666,8 +676,19 @@ $("g_again").onclick=()=>{api({action:"connexion",email:gMail}).then(r=>{$("g_e3
 $("me").onclick=()=>tab("compte");const _oldMe=()=>{showSheet(`<h2 id="st">${esc(g("me"))}</h2><table class="kv"><tbody><tr><td>${esc(G[L].n)}</td><td>${esc(SESSION.nom)}</td></tr>${SESSION.entreprise?`<tr><td>${esc(G[L].e)}</td><td>${esc(SESSION.entreprise)}</td></tr>`:""}<tr><td>E-mail</td><td>${esc(SESSION.email)}</td></tr>${SESSION.tel?`<tr><td>WhatsApp</td><td>${esc(SESSION.tel)}</td></tr>`:""}</tbody></table><div class="grid2"><button class="btn full" id="logout">${esc(g("out"))}</button></div>`);
  $("logout").onclick=()=>{try{localStorage.removeItem("am-session")}catch(e){}SESSION=null;close();gTab("l");gStep(false);lock(true);gateText()}};
 if(!SESSION){document.body.classList.add("locked");$("gate").hidden=false}
+let ABOS=[];
+const vus=()=>{try{return JSON.parse(localStorage.getItem("am-notif")||"{}")}catch(e){return{}}};
+// bandeau en haut : reste affiché tant que le client n'a pas touché OK
+function notif(){const V=vus(),a=ABOS.find(x=>(x.statut==="Actif"||x.statut==="Refusé")&&V[x.id]!==x.statut+(x.fin||""));const n=$("notif");
+ if(!a){n.hidden=true;return}const ok=a.statut==="Actif",fin=a.fin?new Date(a.fin).toLocaleDateString(LOC[L]):"",canal=a.canal==="email"?"e-mail":"WhatsApp";
+ n.className="notif"+(ok?"":" no");n.innerHTML=`<div class="wrap"><i>${ok?"🎉":"ℹ️"}</i><div><b>${esc(ok?t("nt_ok"):t("nt_no"))}</b><span>${esc(ok?t("nt_ok2",a.nom,fin,canal):t("nt_no2",a.nom))}</span></div><button id="nok">${t("ok")}</button></div>`;n.hidden=false;
+ if(ok&&navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}
+ $("nok").onclick=()=>{const v=vus();v[a.id]=a.statut+(a.fin||"");try{localStorage.setItem("am-notif",JSON.stringify(v))}catch(e){}notif()}}
+// vérifie à l'ouverture, au retour sur l'appli et toutes les 2 minutes
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SESSION&&SESSION.jeton)checkSession()});
+setInterval(()=>{if(!document.hidden&&SESSION&&SESSION.jeton)checkSession()},120000);
 function checkSession(){if(!SESSION){gateText();return lock(true)}
- lock(false);gateText();if(SESSION.jeton)api({action:"moi",email:SESSION.email,jeton:SESSION.jeton}).then(r=>{if(r&&!r.ok&&r.err==="session"){try{localStorage.removeItem("am-session")}catch(e){}SESSION=null;gTab("l");lock(true);gateText()}}).catch(()=>{})}
+ lock(false);gateText();if(SESSION.jeton)api({action:"moi",email:SESSION.email,jeton:SESSION.jeton}).then(r=>{if(r&&r.ok){ABOS=r.abos||[];notif();if(cur()==="compte")compte()}if(r&&!r.ok&&r.err==="session"){try{localStorage.removeItem("am-session")}catch(e){}SESSION=null;gTab("l");lock(true);gateText()}}).catch(()=>{})}
 
 // ================================================================ installation (Android, iPhone, ordinateur)
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

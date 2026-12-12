@@ -124,10 +124,21 @@ function comptesPost_(d) {
     if (d.action === "moi") {
       const c = compte_(email);
       if (!c || !d.jeton || c.vals[8] !== hash_(String(d.jeton)) || c.vals[7] === "Bloqué") return json_({ ok: false, err: "session" });
-      return json_({ ok: true, email, nom: c.vals[1], entreprise: c.vals[2], tel: c.vals[3] });
+      return json_({ ok: true, email, nom: c.vals[1], entreprise: c.vals[2], tel: c.vals[3], abos: abosDe_(email, c.vals[3]) });
     }
   } finally { lock.releaseLock(); }
   return json_({ ok: false, err: "action" });
+}
+
+// abonnements Premium liés à un compte (même e-mail ou même numéro WhatsApp)
+function abosDe_(email, tel) {
+  const sh = feuille_(), n = sh.getLastRow();
+  if (n < 2) return [];
+  const t = String(tel || "").replace(/\D/g, "").slice(-9);
+  return sh.getRange(2, 1, n - 1, COLS.length).getValues().filter(v => {
+    const c = String(v[4]).trim().toLowerCase();
+    return c === email || (t.length === 9 && c.replace(/\D/g, "").slice(-9) === t);
+  }).map(v => ({ id: String(v[0]), statut: v[2], canal: v[3], nom: v[5], fin: v[7] ? new Date(v[7]).toISOString() : "" }));
 }
 
 function json_(o) {
