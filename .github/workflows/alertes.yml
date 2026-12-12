@@ -60,9 +60,9 @@ jobs:
           key: argos-fr-en-es-ar-v1
       - name: Traduction des titres (anglais, espagnol, arabe)
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
         env:
-          TRAD_MINUTES: "8"
+          TRAD_MINUTES: "20"
         run: |
           pip install -q argostranslate
           python traduire.py
