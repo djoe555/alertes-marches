@@ -40,6 +40,8 @@ jobs:
           FASTEMBED_CACHE_PATH: .cache/fastembed
           # Pack Premium (secrets privés, jamais dans le dépôt)
           ABONNES: ${{ secrets.ABONNES }}
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          APPS_SCRIPT_TOKEN: ${{ secrets.APPS_SCRIPT_TOKEN }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}

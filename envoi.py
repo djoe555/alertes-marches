@@ -17,8 +17,12 @@ Chaque matin : nouvelles offres depuis le dernier envoi + rappels de date limite
 Rien n'est envoyé s'il n'y a rien de neuf. L'historique (data/envois.json) ne contient que des
 empreintes anonymes et des numéros d'offres publiques, aucun contact.
 
+Les abonnés peuvent aussi venir du Google Sheet (google-apps-script/Code.gs) : les demandes faites
+dans l'appli y arrivent, l'admin les approuve d'un clic, et la liste des actifs est lue ici chaque matin.
+
 Secrets GitHub utilisés :
-    ABONNES                       la liste ci-dessus
+    APPS_SCRIPT_URL, APPS_SCRIPT_TOKEN   le Google Sheet des abonnés (et l'envoi des e-mails via Google)
+    ABONNES                       la liste ci-dessus (facultatif, en plus du Google Sheet)
     SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM     pour l'e-mail (ex. Gmail, Brevo)
     WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_TEMPLATE, WHATSAPP_LANG   pour WhatsApp (API Cloud de Meta)
 """
@@ -121,6 +125,29 @@ def lire_abonnes(texte: str, today) -> list[dict]:
             continue
         out.append({"canal": canal, "contact": contact, "nom": parts[1] or "Mon alerte", "f": f, "filtres": filtres, **opts})
     return out
+
+
+def abonnes_sheet() -> str:
+    """Abonnés actifs du Google Sheet, convertis au format des lignes ABONNES."""
+    url, tok = os.environ.get("APPS_SCRIPT_URL"), os.environ.get("APPS_SCRIPT_TOKEN")
+    if not (url and tok):
+        return ""
+    import requests
+    try:
+        r = requests.get(url, params={"action": "abonnes", "token": tok}, timeout=40)
+        d = r.json()
+    except Exception as e:
+        log(f"Google Sheet illisible : {e!r}")
+        return ""
+    if not d.get("ok"):
+        log(f"Google Sheet : {d.get('err')}")
+        return ""
+    lignes = []
+    for a in d.get("abonnes", []):
+        opts = " ".join(x for x in [f"fin={a['fin']}" if a.get("fin") else "", "test" if a.get("test") else ""] if x)
+        lignes.append(f"{a['canal']}:{a['contact']} | {str(a['nom']).replace('|', '/')} | {a['filtres']}" + (f" | {opts}" if opts else ""))
+    log(f"Google Sheet : {len(lignes)} abonné(s) actif(s)")
+    return "\n".join(lignes)
 
 
 # ---------------------------------------------------------------- mêmes filtres que l'appli
@@ -247,6 +274,14 @@ def whatsapp_texte(a: dict, nouv: list, rap: list, now: datetime) -> str:
 # ---------------------------------------------------------------- canaux
 
 def envoyer_email(a: dict, sujet: str, html: str, texte: str) -> None:
+    if not os.environ.get("SMTP_HOST") and os.environ.get("APPS_SCRIPT_URL"):
+        import requests  # pas de serveur SMTP : envoi par le compte Google du Google Sheet
+        r = requests.post(os.environ["APPS_SCRIPT_URL"], data=json.dumps({"action": "envoyer", "token": os.environ.get("APPS_SCRIPT_TOKEN"),
+                          "messages": [{"to": a["contact"], "subject": sujet, "html": html, "text": texte}]}), timeout=60)
+        d = r.json()
+        if not d.get("ok") or not d.get("envoyes"):
+            raise RuntimeError(f"Google : {d}")
+        return
     host = os.environ["SMTP_HOST"]
     port = int(os.environ.get("SMTP_PORT") or 587)
     msg = EmailMessage()
@@ -278,7 +313,7 @@ def envoyer_whatsapp(a: dict, texte: str) -> None:
 
 def run(payload: dict) -> dict:
     now = datetime.now(MAROC)
-    abonnes = lire_abonnes(os.environ.get("ABONNES", ""), now.date())
+    abonnes = lire_abonnes(os.environ.get("ABONNES", "") + "\n" + abonnes_sheet(), now.date())
     bilan = {"abonnes": len(abonnes), "envoyes": 0, "rien_de_neuf": 0, "erreurs": 0, "ignores_demo": 0}
     if not abonnes:
         log("aucun abonné Premium actif (secret ABONNES vide)")
@@ -293,7 +328,7 @@ def run(payload: dict) -> dict:
     except Exception:
         semantique, seuil = None, 1.0
     cache_sem: dict[str, dict] = {}
-    email_ok = all(os.environ.get(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"))
+    email_ok = all(os.environ.get(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD")) or bool(os.environ.get("APPS_SCRIPT_URL") and os.environ.get("APPS_SCRIPT_TOKEN"))
     wa_ok = all(os.environ.get(k) for k in ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID"))
 
     for a in abonnes:

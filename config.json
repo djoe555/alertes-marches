@@ -81,6 +81,7 @@
   "premium": {
     "admin_whatsapp": "",
     "admin_email": "",
-    "prix": "à définir"
+    "prix": "à définir",
+    "endpoint": ""
   }
 }
