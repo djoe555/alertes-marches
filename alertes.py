@@ -193,15 +193,34 @@ def page_size_select(soup):
     return None
 
 
+def prado_name(soup, ident: str) -> str:
+    """Convertit un id PRADO (ctl0_CONTENU_PAGE_x_y) en nom de contrôle (ctl0$CONTENU_PAGE$x$y)."""
+    best = ""
+    for inp in soup.find_all(["input", "select"], id=True, attrs={"name": True}):
+        if "$" not in inp["name"]:
+            continue
+        pid, pname = inp["id"].rsplit("_", 1)[0], inp["name"].rsplit("$", 1)[0]
+        if ident.startswith(pid + "_") and len(pid) > len(best.split("|")[0] if best else ""):
+            best = pid + "|" + pname
+    if best:
+        pid, pname = best.split("|")
+        return pname + "$" + ident[len(pid) + 1:].replace("_", "$")
+    return ident.replace("_", "$")
+
+
 def next_target(soup) -> str | None:
     """Nom PRADO du lien « page suivante », s'il existe."""
     for el in soup.find_all(["a", "input"]):
         ident = el.get("id") or el.get("name") or ""
-        label = (el.get_text(" ", strip=True) or el.get("value") or el.get("title") or "").lower()
-        if re.search(r"pager", ident, re.I) and (re.search(r"next|suivant", ident + " " + label, re.I) or label in (">", "»", "›")):
+        if not re.search(r"pager", ident, re.I):
+            continue
+        img = el.find("img") if el.name == "a" else None
+        label = " ".join(filter(None, [el.get_text(" ", strip=True), el.get("value"), el.get("title"),
+                                       img and img.get("alt"), img and img.get("title")])).lower()
+        if re.search(r"next|suivant", ident + " " + label, re.I) or label.strip() in (">", "»", "›"):
             if el.has_attr("disabled") or "disabled" in (el.get("class") or []):
                 return None
-            return el.get("name") or ident.replace("_", "$")
+            return el.get("name") or prado_name(soup, ident)
     return None
 
 
